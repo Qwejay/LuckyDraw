@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Luckly Galaxy | 幸运银河</title>
+    <title>✨ Luckly Galaxy | 幸运银河 1.1</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap');
 
@@ -494,6 +494,122 @@
             -webkit-user-select: none;
         }
         
+        /* 加载状态提示 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .loading-subtext {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        /* 视频预加载容器 */
+        .video-preload {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* 开关样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--accent);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .slider.round {
+            border-radius: 24px;
+        }
+        
+        .slider.round:before {
+            border-radius: 50%;
+        }
+        
         @media (max-width: 768px) {
             .top-bar {
                 padding: env(safe-area-inset-top, 15px) 15px 8px 15px;
@@ -557,14 +673,16 @@
                 padding: 10px 15px env(safe-area-inset-bottom, 12px) 15px;
                 font-size: 0.7rem;
             }
-        }
-        
-        /* 性能优化：预加载视频 */
-        .video-preload {
-            display: none;
-            position: absolute;
-            width: 1px;
-            height: 1px;
+            
+            .loading-spinner {
+                width: 30px;
+                height: 30px;
+                margin-bottom: 15px;
+            }
+            
+            .loading-text {
+                font-size: 1rem;
+            }
         }
     </style>
 </head>
@@ -575,12 +693,14 @@
         <div class="star-field" id="starField"></div>
     </div>
 
-    <!-- 预加载所有视频 -->
-    <div class="video-preload">
-        <video preload="auto" muted loop disablePictureInPicture controlsList="nodownload noremoteplayback" playsinline><source src="load.mp4" type="video/mp4"></video>
-        <video preload="auto" muted loop disablePictureInPicture controlsList="nodownload noremoteplayback" playsinline><source src="load2.mp4" type="video/mp4"></video>
-        <video preload="auto" muted loop disablePictureInPicture controlsList="nodownload noremoteplayback" playsinline><source src="load3.mp4" type="video/mp4"></video>
-        <video preload="auto" muted loop disablePictureInPicture controlsList="nodownload noremoteplayback" playsinline><source src="load4.mp4" type="video/mp4"></video>
+    <!-- 视频预加载容器 -->
+    <div class="video-preload" id="videoPreloadContainer"></div>
+
+    <!-- 加载状态提示 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在加载视频资源</div>
+        <div class="loading-subtext">请稍候...</div>
     </div>
 
     <div id="videoLayer">
@@ -656,6 +776,17 @@
                 </div>
                 <label class="switch">
                     <input type="checkbox" id="showCountSetting" onchange="app.toggleShowCount()">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            
+            <div class="setting-option">
+                <div>
+                    <div class="setting-label">显示抽奖过渡视频</div>
+                    <div class="setting-description">开启后将播放抽奖过渡动画</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="showTransitionVideo" checked onchange="app.toggleTransitionVideo()">
                     <span class="slider round"></span>
                 </label>
             </div>
@@ -793,7 +924,10 @@
                 winners: [], 
                 blobUrls: {}, 
                 currentPrize: '幸运奖',
-                showCount: true // 新增：是否显示人数
+                showCount: true, // 新增：是否显示人数
+                showTransitionVideo: true, // 是否显示抽奖过渡视频
+                videoCache: {}, // 视频缓存对象
+                videoLoadStatus: {} // 视频加载状态
             },
 
             async init() {
@@ -803,20 +937,37 @@
                 this.bindEvents();
                 this.updateUI();
                 this.renderHistory();
-                this.loadActiveVideo();
-                this.updatePrizePreview();
                 
-                // 预加载所有内置视频
-                this.preloadVideos();
+                // 显示加载状态
+                this.showLoading(true, '初始化系统...');
                 
-                // 初始化第一视角宇宙飞船飞行效果
-                this.initSpaceFlightEffect();
-                
-                // 创建流星效果
-                this.createShootingStars();
-                
-                // 更新开关状态
-                document.getElementById('showCountSetting').checked = this.data.showCount;
+                try {
+                    // 预加载所有视频
+                    await this.preloadAllVideos();
+                    
+                    // 加载当前选中的视频
+                    await this.loadActiveVideo();
+                    
+                    // 初始化第一视角宇宙飞船飞行效果
+                    this.initSpaceFlightEffect();
+                    
+                    // 创建流星效果
+                    this.createShootingStars();
+                    
+                    // 更新开关状态
+                    document.getElementById('showCountSetting').checked = this.data.showCount;
+                    document.getElementById('showTransitionVideo').checked = this.data.showTransitionVideo;
+                    
+                    this.toast('系统初始化完成');
+                } catch (error) {
+                    console.error('初始化失败:', error);
+                    this.toast('部分功能加载失败，请检查网络连接');
+                } finally {
+                    // 隐藏加载状态
+                    setTimeout(() => {
+                        this.showLoading(false);
+                    }, 500);
+                }
 
                 // 强制移除所有视频的画中画功能
                 setTimeout(() => {
@@ -854,6 +1005,150 @@
                 observer.observe(document.body, {
                     childList: true,
                     subtree: true
+                });
+            },
+
+            // 显示/隐藏加载状态
+            showLoading(show, text = '正在加载...') {
+                const overlay = document.getElementById('loadingOverlay');
+                const loadingText = document.querySelector('.loading-text');
+                const loadingSubtext = document.querySelector('.loading-subtext');
+                
+                if (text !== '正在加载...') {
+                    loadingText.textContent = text;
+                }
+                
+                if (show) {
+                    overlay.classList.add('active');
+                } else {
+                    overlay.classList.remove('active');
+                }
+            },
+
+            // 预加载所有视频 - 使用更高效的缓冲策略
+            async preloadAllVideos() {
+                return new Promise(async (resolve) => {
+                    const preloadContainer = document.getElementById('videoPreloadContainer');
+                    preloadContainer.innerHTML = '';
+                    
+                    // 创建所有内置视频的预加载元素
+                    const promises = [];
+                    
+                    // 预加载内置视频
+                    videoFiles.forEach(video => {
+                        const promise = this.preloadVideo(video.file, video.id)
+                            .then(() => {
+                                console.log(`视频 ${video.name} 预加载成功`);
+                            })
+                            .catch(error => {
+                                console.error(`视频 ${video.name} 预加载失败:`, error);
+                                this.data.videoLoadStatus[video.id] = false;
+                            });
+                        promises.push(promise);
+                    });
+                    
+                    // 预加载用户上传的视频
+                    try {
+                        const userVideos = await dbMgr.getVideos();
+                        userVideos.forEach(video => {
+                            const blobUrl = URL.createObjectURL(video.blob);
+                            const promise = this.preloadVideo(blobUrl, video.id)
+                                .then(() => {
+                                    console.log(`用户视频 ${video.name} 预加载成功`);
+                                    this.data.blobUrls[video.id] = blobUrl;
+                                })
+                                .catch(error => {
+                                    console.error(`用户视频 ${video.name} 预加载失败:`, error);
+                                    this.data.videoLoadStatus[video.id] = false;
+                                    URL.revokeObjectURL(blobUrl);
+                                });
+                            promises.push(promise);
+                        });
+                    } catch (error) {
+                        console.error('获取用户视频失败:', error);
+                    }
+                    
+                    // 等待所有视频预加载完成
+                    Promise.allSettled(promises).then(() => {
+                        console.log('所有视频预加载完成');
+                        resolve();
+                    });
+                    
+                    // 如果超过10秒，强制resolve以避免卡死
+                    setTimeout(() => {
+                        resolve();
+                    }, 10000);
+                });
+            },
+
+            // 预加载单个视频
+            preloadVideo(src, videoId) {
+                return new Promise((resolve, reject) => {
+                    // 检查是否已经缓存
+                    if (this.data.videoCache[videoId]) {
+                        resolve();
+                        return;
+                    }
+                    
+                    const video = document.createElement('video');
+                    video.preload = 'auto';
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    video.disablePictureInPicture = true;
+                    video.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
+                    video.crossOrigin = 'anonymous';
+                    
+                    // 设置视频源
+                    video.src = src;
+                    
+                    // 缓存视频元素
+                    this.data.videoCache[videoId] = video;
+                    this.data.videoLoadStatus[videoId] = true;
+                    
+                    // 添加到预加载容器
+                    const preloadContainer = document.getElementById('videoPreloadContainer');
+                    preloadContainer.appendChild(video);
+                    
+                    // 监听加载事件
+                    let loaded = false;
+                    let timeoutId;
+                    
+                    const onLoad = () => {
+                        if (loaded) return;
+                        loaded = true;
+                        clearTimeout(timeoutId);
+                        resolve();
+                    };
+                    
+                    const onError = (error) => {
+                        if (loaded) return;
+                        loaded = true;
+                        clearTimeout(timeoutId);
+                        reject(error);
+                    };
+                    
+                    // 设置超时
+                    timeoutId = setTimeout(() => {
+                        if (!loaded) {
+                            onError(new Error('视频加载超时'));
+                        }
+                    }, 5000);
+                    
+                    // 监听事件
+                    video.addEventListener('loadeddata', onLoad);
+                    video.addEventListener('canplaythrough', onLoad);
+                    video.addEventListener('error', onError);
+                    
+                    // 尝试加载
+                    video.load();
+                    
+                    // 尝试播放以触发预加载
+                    video.play().then(() => {
+                        video.pause();
+                    }).catch(e => {
+                        console.log('自动播放被阻止，但不影响预加载:', e);
+                    });
                 });
             },
 
@@ -1055,18 +1350,6 @@
                 setTimeout(meteorInterval, 500 + Math.random() * 1000);
             },
 
-            // 预加载视频以提高性能
-            preloadVideos() {
-                videoFiles.forEach(video => {
-                    const vid = document.createElement('video');
-                    vid.preload = 'auto';
-                    vid.muted = true;
-                    vid.loop = true;
-                    vid.src = video.file;
-                    vid.load();
-                });
-            },
-
             loadState() {
                 const r = localStorage.getItem('remainingStudents');
                 if(r) this.data.remainingStudents = JSON.parse(r);
@@ -1081,6 +1364,10 @@
                 // 加载显示人数设置
                 const sc = localStorage.getItem('showCount');
                 if(sc !== null) this.data.showCount = sc === 'true';
+                
+                // 加载是否显示过渡视频设置
+                const stv = localStorage.getItem('showTransitionVideo');
+                if(stv !== null) this.data.showTransitionVideo = stv === 'true';
                 
                 // 兼容旧数据
                 if(!r && !d) {
@@ -1112,6 +1399,7 @@
                 localStorage.setItem('drawnStudents', JSON.stringify(this.data.drawnStudents));
                 localStorage.setItem('drawBatches', JSON.stringify(this.data.drawBatches));
                 localStorage.setItem('showCount', this.data.showCount);
+                localStorage.setItem('showTransitionVideo', this.data.showTransitionVideo);
             },
 
             // 撤销上一轮 (Dock 按钮功能)
@@ -1228,13 +1516,73 @@
                 this.updateUI();
 
                 this.data.winners = wins;
+                
+                // 检查是否需要显示过渡视频
+                if (this.data.showTransitionVideo) {
+                    this.startRollWithVideo();
+                } else {
+                    // 直接显示结果，不播放视频
+                    this.finishRollWithoutVideo();
+                }
+            },
+            
+            // 带视频的抽奖流程
+            async startRollWithVideo() {
                 this.data.rolling = true;
+                
+                // 检查视频是否加载成功
+                const videoLoaded = this.data.videoLoadStatus[this.data.selectedVideoId] !== false;
+                
+                if (!videoLoaded) {
+                    this.toast('视频加载失败，将直接显示结果');
+                    this.finishRollWithoutVideo();
+                    return;
+                }
+                
                 const layer = document.getElementById('videoLayer');
                 layer.classList.add('active');
                 const v = document.getElementById('mainVideo');
-                v.currentTime = 0; v.muted = false;
-                v.play().catch(()=>this.finishRoll());
-                v.onended = ()=>this.finishRoll();
+                
+                try {
+                    // 从缓存中获取视频或重新加载
+                    if (this.data.videoCache[this.data.selectedVideoId]) {
+                        // 使用预加载的视频
+                        const cachedVideo = this.data.videoCache[this.data.selectedVideoId];
+                        v.src = cachedVideo.src;
+                    } else {
+                        // 重新加载视频
+                        await this.loadActiveVideo();
+                    }
+                    
+                    v.currentTime = 0;
+                    v.muted = false;
+                    
+                    // 尝试播放视频
+                    await v.play();
+                    
+                    // 设置结束事件
+                    v.onended = () => this.finishRoll();
+                    
+                    // 如果视频在3秒内没有开始播放，跳过
+                    setTimeout(() => {
+                        if (this.data.rolling && v.paused && v.currentTime === 0) {
+                            this.toast('视频播放失败，跳过动画');
+                            this.finishRoll();
+                        }
+                    }, 3000);
+                    
+                } catch (error) {
+                    console.error('视频播放失败:', error);
+                    this.toast('视频播放失败，跳过动画');
+                    this.finishRoll();
+                }
+            },
+            
+            // 不带视频的抽奖流程（直接显示结果）
+            finishRollWithoutVideo() {
+                this.data.rolling = false;
+                this.renderGalaxy(this.data.winners);
+                this.addHist(this.data.winners, this.data.currentPrize);
             },
 
             finishRoll() {
@@ -1400,14 +1748,24 @@
                 await dbMgr.saveVideo({id:videoId, name:f.name, blob:f}); 
                 inp.value=''; 
                 
-                // 立即刷新视频列表，无需关闭再打开
-                this.data.blobUrls[videoId] = URL.createObjectURL(f);
-                this.data.selectedVideoId = videoId;
-                localStorage.setItem('videoId', videoId);
-                this.loadActiveVideo();
-                await this.renderVideos(); // 立即重新渲染视频列表
-                
-                this.toast('上传成功'); 
+                // 预加载新上传的视频
+                const blobUrl = URL.createObjectURL(f);
+                try {
+                    await this.preloadVideo(blobUrl, videoId);
+                    this.data.blobUrls[videoId] = blobUrl;
+                    
+                    // 设置为当前选中的视频
+                    this.data.selectedVideoId = videoId;
+                    localStorage.setItem('videoId', videoId);
+                    await this.loadActiveVideo();
+                    await this.renderVideos();
+                    
+                    this.toast('上传成功');
+                } catch (error) {
+                    console.error('视频预加载失败:', error);
+                    URL.revokeObjectURL(blobUrl);
+                    this.toast('视频上传成功，但预加载失败');
+                }
             },
             
             async delVideo(e,id) { 
@@ -1416,31 +1774,71 @@
                     await dbMgr.deleteVideo(id); 
                     if(this.data.selectedVideoId===id) this.selVideo('default'); 
                     delete this.data.blobUrls[id];
-                    await this.renderVideos(); // 删除后立即刷新显示
+                    delete this.data.videoCache[id];
+                    delete this.data.videoLoadStatus[id];
+                    await this.renderVideos(); 
                     this.toast('视频已删除'); 
                 } 
             },
             
-            loadActiveVideo() { 
+            async loadActiveVideo() { 
                 const v = document.getElementById('mainVideo'); 
                 const selectedVideo = videoFiles.find(vid => vid.id === this.data.selectedVideoId);
                 
-                if(selectedVideo) {
-                    v.src = selectedVideo.file;
-                    v.onerror = () => {
-                        // 如果本地文件加载失败，使用默认备用视频
-                        v.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
-                    };
-                } else {
-                    // 查找用户上传的视频
-                    dbMgr.getVideos().then(l=>{
-                        const i=l.find(x=>x.id===this.data.selectedVideoId); 
-                        if(i) v.src=URL.createObjectURL(i.blob); 
-                        else {
-                            this.data.selectedVideoId='default'; 
-                            this.loadActiveVideo();
+                try {
+                    if(selectedVideo) {
+                        // 使用预加载的视频或重新加载
+                        if (this.data.videoCache[selectedVideo.id]) {
+                            v.src = this.data.videoCache[selectedVideo.id].src;
+                        } else {
+                            v.src = selectedVideo.file;
                         }
+                        
+                        // 设置加载错误处理
+                        v.onerror = () => {
+                            console.error('视频加载失败，使用默认视频');
+                            // 如果本地文件加载失败，使用默认备用视频
+                            v.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                            this.data.videoLoadStatus[this.data.selectedVideoId] = false;
+                        };
+                    } else {
+                        // 查找用户上传的视频
+                        const userVideos = await dbMgr.getVideos();
+                        const userVideo = userVideos.find(x => x.id === this.data.selectedVideoId); 
+                        if(userVideo) {
+                            if (this.data.videoCache[userVideo.id]) {
+                                v.src = this.data.videoCache[userVideo.id].src;
+                            } else {
+                                const blobUrl = URL.createObjectURL(userVideo.blob);
+                                v.src = blobUrl;
+                                this.data.blobUrls[userVideo.id] = blobUrl;
+                            }
+                        } else {
+                            this.data.selectedVideoId = 'default'; 
+                            await this.loadActiveVideo();
+                        }
+                    }
+                    
+                    // 验证视频是否可以播放
+                    return new Promise((resolve) => {
+                        const timeout = setTimeout(() => {
+                            console.warn('视频加载超时');
+                            resolve();
+                        }, 3000);
+                        
+                        v.onloadeddata = () => {
+                            clearTimeout(timeout);
+                            resolve();
+                        };
+                        
+                        v.onerror = () => {
+                            clearTimeout(timeout);
+                            resolve();
+                        };
                     });
+                } catch (error) {
+                    console.error('加载视频失败:', error);
+                    this.data.videoLoadStatus[this.data.selectedVideoId] = false;
                 }
             },
 
@@ -1482,7 +1880,18 @@
                 this.toast(this.data.showCount ? '已显示人数' : '已隐藏人数');
             },
             
-            skipAnimation(e) { e.stopPropagation(); document.getElementById('mainVideo').pause(); this.finishRoll(); },
+            // 切换是否显示过渡视频
+            toggleTransitionVideo() {
+                this.data.showTransitionVideo = document.getElementById('showTransitionVideo').checked;
+                this.saveData();
+                this.toast(this.data.showTransitionVideo ? '已启用过渡视频' : '已禁用过渡视频');
+            },
+            
+            skipAnimation(e) { 
+                e.stopPropagation(); 
+                document.getElementById('mainVideo').pause(); 
+                this.finishRoll(); 
+            },
             addHist(list, prizeName) {
                 const t = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
                 this.data.history.unshift({t, p: prizeName, n:list.join(', ')});
@@ -1528,60 +1937,6 @@
                     transform: translate(calc(100vw + 100px), calc(100vh + 100px)) rotate(45deg);
                     opacity: 0;
                 }
-            }
-            
-            /* 开关样式 */
-            .switch {
-                position: relative;
-                display: inline-block;
-                width: 40px;
-                height: 20px;
-            }
-            
-            .switch input {
-                opacity: 0;
-                width: 0;
-                height: 0;
-            }
-            
-            .slider {
-                position: absolute;
-                cursor: pointer;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background-color: #ccc;
-                transition: .4s;
-                border-radius: 34px;
-            }
-            
-            .slider:before {
-                position: absolute;
-                content: "";
-                height: 16px;
-                width: 16px;
-                left: 2px;
-                bottom: 2px;
-                background-color: white;
-                transition: .4s;
-                border-radius: 50%;
-            }
-            
-            input:checked + .slider {
-                background-color: var(--accent);
-            }
-            
-            input:checked + .slider:before {
-                transform: translateX(20px);
-            }
-            
-            .slider.round {
-                border-radius: 34px;
-            }
-            
-            .slider.round:before {
-                border-radius: 50%;
             }
             
             /* 流星尾巴样式 */
