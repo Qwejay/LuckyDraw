@@ -2,1955 +2,595 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Luckly Galaxy | 幸运银河 1.1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✨ Lucky Galaxy 1.3</title>
+    <link rel="icon" href="favourite.ico" type="image/x-icon">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
+        @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
 
         :root {
-            /* 默认主题变量 */
-            --bg-deep: #0f172a;
-            --text-white: #f8fafc;
-            --text-dim: #94a3b8;
+            --bg-deep: #0f172a; 
             --accent: #2dd4bf; 
-            --accent-glow: 0 0 25px rgba(45, 212, 191, 0.5);
-            --gradient-text-from: #fff;
-            --gradient-text-to: #a5f3fc;
-            --bg-grad-1: rgba(45, 212, 191, 0.05);
-            --bg-grad-2: rgba(76, 29, 149, 0.3);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --radius-md: 16px;
+            --accent-glow: 0 0 35px rgba(45, 212, 191, 0.8);
+            --grad-txt: linear-gradient(135deg, #ffffff 0%, #ccfbf1 50%, #99f6e4 100%);
+            --glass-border: rgba(255, 255, 255, 0.15);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; }
+        video::-webkit-media-controls { display: none !important; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-deep);
-            color: var(--text-white);
-            height: 100vh; height: 100dvh;
-            overflow: hidden;
-            display: flex; flex-direction: column;
-            background-image: 
-                radial-gradient(circle at 50% 50%, var(--bg-grad-1) 0%, transparent 50%),
-                radial-gradient(circle at 0% 0%, var(--bg-grad-2) 0%, transparent 40%),
-                radial-gradient(circle at 100% 100%, rgba(15, 23, 42, 1) 0%, transparent 40%);
-            transition: background-color 0.5s, background-image 0.5s;
+            font-family: 'Inter', sans-serif; background-color: #000; color: #f8fafc;
+            height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative;
         }
 
-        /* 第一视角宇宙飞船飞行背景 */
-        .space-flight-container {
-            position: absolute; inset: 0; pointer-events: none; z-index: 0;
-            overflow: hidden;
-            perspective: 1000px;
-        }
+        #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #1e293b 0%, #000000 100%); }
 
-        /* 星星层 - 第一视角飞行效果 */
-        .star-field {
-            position: absolute; inset: 0; pointer-events: none;
-            transform-style: preserve-3d;
-        }
-        
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            pointer-events: none;
-            transform-style: preserve-3d;
-        }
-        
-        /* 不同层级的星星，创建深度感 */
-        .star-layer {
-            position: absolute; inset: 0;
-            transform-style: preserve-3d;
-        }
-        
-/* 🌠 流星本体 - 头部 */
-.shooting-star {
-    position: absolute;
-    width: var(--head-size, 4px);
-    height: var(--head-size, 4px);
-    background: #ffffff;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 2;
-    /* 头部高亮 + 发光 */
-    box-shadow: 
-        0 0 calc(var(--head-size, 4px) * 1.5) rgba(255, 255, 255, 0.8),
-        0 0 calc(var(--head-size, 4px) * 3) rgba(255, 215, 0, 0.6);
-    /* 模糊边缘，更柔和 */
-    filter: blur(calc(var(--head-size, 4px) / 8));
-    /* 确保transform原点在中心 */
-    transform-origin: center center;
-}
-
-/* 🌠 流星主尾迹 - 关键改进：确保与头部完美对接 */
-.shooting-star::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: 100%; /* 从头部右侧开始 */
-    width: var(--tail-length, 80px);
-    height: calc(var(--head-size, 4px) * 0.6);
-    background: linear-gradient(to left, 
-        transparent, 
-        rgba(255, 255, 255, 0.9), 
-        rgba(255, 255, 255, 0.7),
-        rgba(255, 255, 255, 0.4)
-    );
-    /* 关键：transform原点设置为右端，确保旋转时与头部对接 */
-    transform: translateY(-50%) translateX(0) rotate(var(--rotate-angle, 0deg));
-    transform-origin: right center;
-    border-radius: 50% 0 0 50%;
-    filter: blur(1px);
-    opacity: 0.95;
-    z-index: -1;
-}
-
-/* 🌠 次级光晕尾迹（更长、更淡）*/
-.shooting-star::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: 100%; /* 从头部右侧开始 */
-    width: calc(var(--tail-length, 80px) * 1.5);
-    height: calc(var(--head-size, 4px) * 0.3);
-    background: linear-gradient(to left, 
-        transparent, 
-        rgba(255, 255, 255, 0.3), 
-        rgba(255, 255, 255, 0.1)
-    );
-    /* 关键：transform原点设置为右端，确保旋转时与头部对接 */
-    transform: translateY(-50%) translateX(0) rotate(var(--rotate-angle, 0deg)) scaleY(0.6);
-    transform-origin: right center;
-    border-radius: 50% 0 0 50%;
-    filter: blur(2px);
-    opacity: 0.7;
-    z-index: -2;
-}
-
-/* 🌠 流星飞行动画（带重力加速度效果） */
-@keyframes shoot-realistic {
-    0% {
-        opacity: 0;
-        transform: translate(0, 0) scale(0.8);
-        filter: blur(0px);
-    }
-    5% {
-        opacity: 1;
-        transform: translate(0, 0) scale(1.1);
-    }
-    50% {
-        opacity: 1;
-        transform: translate(var(--end-x), var(--end-y)) scale(1);
-    }
-    90% {
-        opacity: 0.7;
-        transform: translate(var(--end-x), var(--end-y)) scale(0.95);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(var(--end-x), var(--end-y)) scale(0.9);
-        filter: blur(1px);
-    }
-}
-
-/* 🌠 微妙的头部闪烁效果（增强版） */
-@keyframes twinkle-head {
-    0%, 100% { 
-        opacity: 1; 
-        filter: blur(calc(var(--head-size, 4px) / 8));
-        box-shadow: 
-            0 0 calc(var(--head-size, 4px) * 1.5) rgba(255, 255, 255, 0.8),
-            0 0 calc(var(--head-size, 4px) * 3) rgba(255, 215, 0, 0.6);
-    }
-    25% { 
-        opacity: 0.95; 
-        filter: blur(calc(var(--head-size, 4px) / 6));
-        box-shadow: 
-            0 0 calc(var(--head-size, 4px) * 1.8) rgba(255, 255, 255, 0.9),
-            0 0 calc(var(--head-size, 4px) * 3.5) rgba(255, 215, 0, 0.7);
-    }
-    50% { 
-        opacity: 1; 
-        filter: blur(calc(var(--head-size, 4px) / 10));
-        box-shadow: 
-            0 0 calc(var(--head-size, 4px) * 2) rgba(255, 255, 255, 1),
-            0 0 calc(var(--head-size, 4px) * 4) rgba(255, 215, 0, 0.8);
-    }
-    75% { 
-        opacity: 0.9; 
-        filter: blur(calc(var(--head-size, 4px) / 7));
-        box-shadow: 
-            0 0 calc(var(--head-size, 4px) * 1.6) rgba(255, 255, 255, 0.85),
-            0 0 calc(var(--head-size, 4px) * 3.2) rgba(255, 215, 0, 0.65);
-    }
-}
-
-        /* 视频层 */
-        #videoLayer {
-            position: fixed; inset: 0; z-index: 9999;
-            background: #000; display: none; opacity: 0; transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        #videoLayer.active { display: flex; opacity: 1; pointer-events: auto; }
+        #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; }
+        #videoLayer.active { display: flex; animation: fadeIn 0.3s forwards; pointer-events: auto; }
         .video-wrapper { width: 100%; height: 100%; position: relative; }
-        video#mainVideo { width: 100%; height: 100%; object-fit: cover; }
+        video#mainVideo { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
         .skip-btn {
             position: absolute; top: 40px; right: 40px; padding: 10px 24px;
-            background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2);
-            color: white; border-radius: 50px; cursor: pointer; z-index: 10001; backdrop-filter: blur(10px);
-            font-weight: 600; transition: 0.2s;
-        }
-        .skip-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
-
-        /* 顶部栏 - 修复移动端高度问题 */
-        .top-bar {
-            position: relative; z-index: 10;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: env(safe-area-inset-top, 20px) 20px 10px 20px; 
-            flex-shrink: 0; 
-            height: auto;
-            min-height: 60px;
-        }
-        .logo { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 8px; letter-spacing: -0.5px; }
-        .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .nav-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
-            padding: 6px 14px; border-radius: 50px; cursor: pointer;
-            display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500;
-            transition: 0.3s; color: var(--text-dim); backdrop-filter: blur(10px);
-        }
-        .nav-btn:hover { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.4); }
-
-        /* === 核心舞台 === */
-        .stage-container { flex: 1; position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .universe-stage { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-
-        /* === 结果页 === */
-        .result-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; animation: fadeIn 0.5s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .prize-title-display {
-            font-size: clamp(1.5rem, 5vw, 3rem); font-weight: 900; margin-bottom: 15px;
-            color: var(--accent); background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: var(--accent-glow); letter-spacing: 1px; text-align: center; z-index: 20; flex-shrink: 0;
+            background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3);
+            color: white; border-radius: 30px; cursor: pointer; z-index: 10010;
+            display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1rem;
         }
 
-        .result-grid {
-            display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
-            gap: 10px 20px; 
-            width: 100%; max-height: 65vh; overflow-y: auto;
-            padding: 20px 30px; box-sizing: border-box;
-            scrollbar-width: none; -ms-overflow-style: none;
-        }
-        .result-grid::-webkit-scrollbar { display: none; }
+        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); }
+        .logo { font-size: 1.5rem; font-weight: 900; display: flex; gap: 12px; align-items: center; }
+        .logo-dot { width: 20px; height: 20px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); }
+        .nav-btn { padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid var(--glass-border); cursor: pointer; display: flex; gap: 8px; align-items: center; font-weight: 600; }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
 
-        .grid-item {
-            font-weight: 900; line-height: 1.1; padding: 8px 8px;
-            background: linear-gradient(135deg, var(--gradient-text-from) 10%, var(--gradient-text-to) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 35px var(--accent-glow);
-            text-align: center; 
-            min-width: auto;
-            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-            transition: transform 0.3s; white-space: nowrap; position: relative;
-        }
-        .grid-item:hover { transform: scale(1.15); filter: brightness(1.2); z-index: 999; text-shadow: 0 0 50px var(--accent), 0 0 25px white; }
+        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; }
+        .placeholder { font-size: 5rem; font-weight: 900; color: rgba(255,255,255,0.1); letter-spacing: 10px; text-align: center; }
+        .placeholder.ready { color: var(--accent); opacity: 1; text-shadow: var(--accent-glow); animation: pulse 1.5s infinite; font-size: 4rem; letter-spacing: 2px; }
 
-        @keyframes popIn { from { opacity: 0; transform: scale(0.5) translateY(30px); filter: blur(20px); } to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
+        .result-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1600px; height: 100%; max-height: 85vh; animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .prize-tag { font-size: 2.8rem; font-weight: 900; margin-bottom: 30px; text-align: center; background: linear-gradient(to bottom, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: var(--accent-glow); flex-shrink: 0; letter-spacing: 2px; }
+        
+        .winner-grid-wrapper { width: 100%; overflow-y: auto; padding: 20px; mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+        .layout-engine { width: 100%; margin: auto; }
+        .layout-flex { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; }
+        .layout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; justify-content: center; }
 
-        .winner-single {
-            font-size: clamp(4rem, 20vw, 8rem); font-weight: 900; line-height: 1.1; padding: 20px;
-            background: linear-gradient(135deg, var(--gradient-text-from) 0%, var(--gradient-text-to) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 100px var(--accent-glow);
-            animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-            letter-spacing: -2px; word-break: break-all; text-align: center; z-index: 10;
-        }
+        .winner-item { font-weight: 900; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px var(--accent-glow); text-align: center; animation: itemPop 0.5s backwards; transition: transform 0.3s; white-space: nowrap; display: flex; align-items: center; justify-content: center; padding: 10px; min-height: 80px; }
+        .winner-item:hover { transform: scale(1.15); filter: brightness(1.3); z-index: 10; }
+        .winner-single { font-size: clamp(6rem, 15vw, 12rem); text-align: center; margin: auto; line-height: 1.1; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 80px var(--accent-glow); }
 
-        .winner-placeholder { 
-            font-size: clamp(3rem, 15vw, 6rem); 
-            font-weight: 900; color: var(--text-dim); letter-spacing: 2px; text-align: center; transition: 0.3s; opacity: 0.5;
-        }
-        .winner-placeholder.active-prize { 
-            color: var(--accent); text-shadow: var(--accent-glow); opacity: 1; 
-            background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
+        @keyframes popIn { from { transform: scale(0.9) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        @keyframes itemPop { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-        /* 底部 Dock - 修复移动端高度问题 */
-        .control-dock { 
-            position: relative; 
-            z-index: 10; 
-            display: flex; 
-            justify-content: center; 
-            padding: 10px 20px 70px 20px; /* 增加底部padding，避免与版权信息重叠 */
-            flex-shrink: 0; 
-            height: auto;
-            min-height: 80px;
-        }
-        .dock-glass {
-            display: flex; 
-            align-items: center; 
-            gap: 12px;
-            background: rgba(15, 23, 42, 0.8); 
-            backdrop-filter: blur(20px); 
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 10px 15px; 
-            border-radius: 50px;
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.6);
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .dock-label { font-size: 0.8rem; color: var(--text-dim); font-weight: 500; }
-        .num-input {
-            background: transparent; border: none; border-bottom: 2px solid var(--text-dim);
-            width: 35px; text-align: center; color: white; font-size: 1rem; font-weight: 700;
-            padding-bottom: 2px; transition: 0.3s;
-        }
-        .num-input:focus { border-color: var(--accent); color: var(--accent); }
-        .text-input {
-            background: transparent; border: none; border-bottom: 2px solid var(--text-dim);
-            width: 100px; text-align: center; color: var(--accent); font-size: 0.95rem; font-weight: 700;
-            padding-bottom: 2px; transition: 0.3s;
-        }
-        .text-input:focus { border-color: var(--accent); }
-        .start-btn {
-            background: var(--accent); color: #0f172a; border: none;
-            padding: 12px 35px; border-radius: 50px; font-size: 1rem; font-weight: 700;
-            cursor: pointer; box-shadow: var(--accent-glow); transition: 0.3s; letter-spacing: 1px;
-        }
-        .start-btn:hover { transform: scale(1.05); background: #fff; box-shadow: 0 0 40px rgba(255,255,255,0.5); }
-        .start-btn:active { transform: scale(0.95); }
-
-        /* 侧边抽屉 */
-        .modal-overlay {
-            position: fixed; inset: 0; z-index: 100;
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
-            display: none; justify-content: flex-end; opacity: 0; transition: opacity 0.3s;
-        }
-        .modal-overlay.open { display: flex; opacity: 1; }
-        .side-drawer {
-            width: 600px; max-width: 95%; height: 100%;
-            background: #0f172a; border-left: 1px solid var(--glass-border);
-            transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0,0,0,0.8);
-        }
-        .modal-overlay.open .side-drawer { transform: translateX(0); }
-        .drawer-header { padding: 20px 25px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
-        .drawer-content { flex: 1; padding: 25px; display: flex; flex-direction: column; overflow: hidden; }
-
-        /* 分栏布局 */
-        .split-container { display: flex; gap: 15px; height: 100%; overflow: hidden; }
-        .split-col { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-        .col-header { margin-bottom: 8px; font-weight: 700; font-size: 0.85rem; color: var(--text-dim); display: flex; justify-content: space-between; }
-        .col-header span.count { color: var(--accent); }
-        
-        .input-area {
-            flex: 1; width: 100%; background: rgba(255,255,255,0.03); 
-            border: 1px solid var(--glass-border); border-radius: var(--radius-md); 
-            padding: 12px; color: var(--text-white); font-size: 0.9rem; line-height: 1.5; 
-            resize: none; font-family: monospace; transition: 0.3s;
-        }
-        .input-area:focus { border-color: var(--accent); background: rgba(255,255,255,0.05); }
-
-        .drawn-list {
-            flex: 1; overflow-y: auto; background: rgba(0,0,0,0.2);
-            border: 1px solid var(--glass-border); border-radius: var(--radius-md);
-            padding: 8px;
-        }
-        .drawn-item {
-            padding: 6px 10px; margin-bottom: 5px; border-radius: 6px;
-            background: rgba(255,255,255,0.05); border: 1px solid transparent;
-            font-size: 0.85rem; display: flex; justify-content: space-between;
-        }
-        .drawn-item:hover { border-color: var(--glass-border); background: rgba(255,255,255,0.08); }
-
-        /* 历史记录 */
-        .history-list-container { flex: 1; overflow-y: auto; }
-        .history-item {
-            padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03);
-            margin-bottom: 8px; border: 1px solid transparent;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .h-prize { color: var(--accent); font-weight: 700; margin-right: 8px; font-size: 0.85rem; }
-        .h-name { font-weight: 600; color: #fff; }
-        .h-time { font-size: 0.75rem; color: var(--text-dim); }
-
-        /* 设置弹窗 */
-        .settings-box {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
-            width: 800px; max-width: 90%; height: 80vh;
-            background: #1e293b; border: 1px solid var(--glass-border); border-radius: 24px;
-            display: none; flex-direction: column; z-index: 200; box-shadow: 0 50px 100px rgba(0,0,0,0.8);
-            transition: 0.3s; overflow: hidden;
-        }
-        .settings-box.open { display: flex; transform: translate(-50%, -50%) scale(1); }
-        .settings-content { flex: 1; overflow-y: auto; padding: 25px; }
-        .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: var(--text-white); border-left: 4px solid var(--accent); padding-left: 8px; }
-        
-        .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 25px; }
-        .theme-card {
-            background: rgba(255,255,255,0.05); border: 2px solid transparent; border-radius: 10px;
-            padding: 12px; cursor: pointer; transition: 0.2s; text-align: center;
-        }
-        .theme-card.active { border-color: var(--accent); background: rgba(255,255,255,0.1); }
-        .theme-preview { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 8px; }
-
-        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .video-card { aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; position: relative; cursor: pointer; border: 2px solid transparent; }
-        .video-card.active { border-color: var(--accent); }
-        .video-card video { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
-        .upload-card { border: 2px dashed rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; aspect-ratio: 16/9; }
-
-        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #0f172a; padding: 8px 20px; border-radius: 50px; font-weight: 600; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 10002; box-shadow: var(--accent-glow); }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(10px); }
-        
-        /* 版权信息 */
-        .copyright {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 12px 20px calc(env(safe-area-inset-bottom, 15px) + 10px) 20px;
-            background: rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid rgba(255,255,255,0.1);
-            text-align: center;
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            z-index: 9; /* 降低z-index，确保在控制面板之下 */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .copyright a {
-            color: var(--accent);
-            text-decoration: none;
-            transition: 0.3s;
-        }
-        
-        .copyright a:hover {
-            color: white;
-            text-decoration: underline;
-        }
-        
-        /* 设置选项 */
-        .setting-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .setting-label {
-            font-size: 0.9rem;
-            color: var(--text-white);
-        }
-        
-        .setting-description {
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            margin-top: 4px;
-        }
-        
-        /* 强制隐藏所有视频的画中画按钮和其他控制按钮 */
-        video::-webkit-media-controls-picture-in-picture-button,
-        video::-webkit-media-controls-download-button,
-        video::-webkit-media-controls-fullscreen-button,
-        video::-webkit-media-controls-overflow-menu-button {
-            display: none !important;
-            visibility: hidden !important;
-        }
-
-        /* 针对设置面板中的视频预览 */
-        .video-card video::-webkit-media-controls-picture-in-picture-button,
-        .video-card video::-webkit-media-controls-download-button {
-            display: none !important;
-            visibility: hidden !important;
-        }
-
-        /* 确保视频没有默认控件 */
-        .video-card video {
-            outline: none;
-        }
-
-        /* 全局视频样式 - 确保无控件 */
-        video {
-            outline: none;
-            border: none;
-            background: transparent;
-        }
-
-        /* 特别针对设置面板中的视频 */
-        #settingsBox video,
-        .video-card video {
-            pointer-events: auto;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        
-        /* 加载状态提示 */
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9998;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        
-        .loading-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            border-top: 4px solid var(--accent);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .loading-text {
-            color: white;
-            font-size: 1.2rem;
-            font-weight: 600;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-        
-        .loading-subtext {
-            color: var(--text-dim);
-            font-size: 0.9rem;
-            text-align: center;
-        }
-        
-        /* 视频预加载容器 */
-        .video-preload {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            opacity: 0;
-            pointer-events: none;
-        }
-        
-        /* 开关样式 */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 48px;
-            height: 24px;
-        }
-        
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 24px;
-        }
-        
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        
-        input:checked + .slider {
-            background-color: var(--accent);
-        }
-        
-        input:checked + .slider:before {
-            transform: translateX(24px);
-        }
-        
-        .slider.round {
-            border-radius: 24px;
-        }
-        
-        .slider.round:before {
-            border-radius: 50%;
-        }
-        
-        @media (max-width: 768px) {
-            .top-bar {
-                padding: env(safe-area-inset-top, 15px) 15px 8px 15px;
-                min-height: 50px;
-            }
+        .dock { position: relative; z-index: 20; padding: 0 15px 30px; display: flex; justify-content: center; }
+        .dock-bar { 
+            background: rgba(15, 23, 42, 0.15); 
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
             
-            .logo { font-size: 1rem; }
-            
-            .control-dock {
-                padding: 8px 15px 80px 15px; /* 移动端增加更多底部padding */
-                min-height: 70px;
-            }
-            
-            .dock-glass {
-                padding: 8px 12px;
-                border-radius: 30px;
-                gap: 8px;
-            }
-            
-            .winner-single { 
-                font-size: clamp(3rem, 20vw, 6rem); 
-                padding: 15px;
-            }
-            
-            .side-drawer { width: 100%; }
-            
-            .start-btn { 
-                padding: 10px 25px; 
-                font-size: 0.9rem;
-            }
-            
-            .text-input { width: 80px; font-size: 0.9rem; }
-            
-            .split-container { flex-direction: column; }
-            
-            .winner-placeholder { 
-                font-size: clamp(2.5rem, 15vw, 5rem); 
-            }
-            
-            .prize-title-display {
-                font-size: clamp(1.2rem, 5vw, 2.5rem);
-                margin-bottom: 10px;
-            }
-            
-            .result-grid {
-                padding: 15px 20px;
-                gap: 8px 15px;
-            }
-            
-            .nav-btn {
-                padding: 5px 12px;
-                font-size: 0.7rem;
-            }
-            
-            .num-input {
-                width: 30px;
-                font-size: 0.9rem;
-            }
-            
-            .copyright {
-                padding: 10px 15px env(safe-area-inset-bottom, 12px) 15px;
-                font-size: 0.7rem;
-            }
-            
-            .loading-spinner {
-                width: 30px;
-                height: 30px;
-                margin-bottom: 15px;
-            }
-            
-            .loading-text {
-                font-size: 1rem;
-            }
+            border-radius: 30px; padding: 12px 20px; 
+            display: flex; flex-direction: column; gap: 12px; align-items: center;
+            width: 100%; max-width: 600px;
+        }
+        
+        .dock-row-top { display: flex; width: 100%; gap: 10px; align-items: center; }
+        .btn-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
+        .btn-circle:hover { background: var(--accent); color: #000; }
+
+        input#inpPrize { 
+            flex: 1; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3); 
+            color: white; font-weight: 700; font-size: 1.1rem; padding: 5px; text-align: center; 
+            font-family: inherit; border-radius: 0;
+        }
+        input#inpPrize:focus { border-color: var(--accent); }
+
+        .dock-row-main { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; }
+        
+        .stepper-group { 
+            display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; 
+            border: 1px solid var(--glass-border); padding: 3px; gap: 2px;
+            flex: 0 0 auto;
+        }
+        .stepper-btn { 
+            width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; 
+            color: rgba(255,255,255,0.9); font-size: 1.2rem; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .stepper-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .stepper-btn:active { background: var(--accent); color: #000; }
+        
+        input#inpCount { 
+            width: 36px; background: transparent; border: none; color: white; 
+            text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0;
+        }
+
+        .quick-chips { display: flex; gap: 6px; flex: 1; justify-content: center; } 
+        .chip { 
+            padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); 
+            border-radius: 15px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #e2e8f0; transition: 0.2s;
+            min-width: 32px; text-align: center;
+        }
+        .chip:hover { background: rgba(255,255,255,0.2); color: white; }
+        .chip:active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        .btn-start {
+            background: var(--accent); color: #000; border: none; padding: 0 24px; height: 44px; border-radius: 22px;
+            font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: var(--accent-glow);
+            display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: 0.2s;
+        }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 0 20px var(--accent-glow); background: white; }
+        .btn-start:active { transform: scale(0.95); }
+
+        .copyright-bar {
+            position: fixed; bottom: 5px; left: 0; width: 100%;
+            text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6);
+            z-index: 90; pointer-events: none; font-weight: 500; letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
+        .overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; box-shadow: -20px 0 50px rgba(0,0,0,0.8); }
+        .overlay.open .drawer { transform: translateX(0); }
+        .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 20px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .overlay.open .modal { transform: scale(1); }
+        .d-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.2rem; background: rgba(0,0,0,0.3); }
+        .d-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
+        textarea.full-input { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 15px; color: white; resize: none; border-radius: 10px; font-size: 1rem; line-height: 1.6; }
+        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) scale(0.9); background: var(--accent); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 20000; }
+        #toast.show { transform: translateX(-50%) scale(1); opacity: 1; }
+        
+        .grid-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .opt-card { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
+        .opt-card.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.05); }
+        .vid-thumb { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; position: relative; }
+        .vid-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; pointer-events: none; }
+        .opt-card:hover .vid-thumb video { opacity: 1; }
+        .theme-ball { width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; box-shadow: 0 0 15px currentColor; }
+
+        @media(max-width: 768px) {
+            .winner-single { font-size: 4rem; }
+            .dock { padding-bottom: 20px; }
+            .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .dock-row-main { flex-wrap: wrap; justify-content: center; gap: 15px; }
+            .quick-chips { order: 3; width: 100%; justify-content: space-between; } 
+            .stepper-group { margin-right: auto; }
+            .btn-start { margin-left: auto; width: auto; flex-grow: 1; justify-content: center; }
         }
     </style>
 </head>
 <body>
 
-    <!-- 第一视角宇宙飞船飞行背景 -->
-    <div class="space-flight-container" id="spaceFlightContainer">
-        <div class="star-field" id="starField"></div>
-    </div>
-
-    <!-- 视频预加载容器 -->
-    <div class="video-preload" id="videoPreloadContainer"></div>
-
-    <!-- 加载状态提示 -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-spinner"></div>
-        <div class="loading-text">正在加载视频资源</div>
-        <div class="loading-subtext">请稍候...</div>
-    </div>
-
+    <canvas id="bgCanvas"></canvas>
+    
     <div id="videoLayer">
         <div class="video-wrapper">
-            <button class="skip-btn" onclick="app.skipAnimation(event)">✕ 跳过</button>
-            <video id="mainVideo" playsinline preload="auto" muted disablePictureInPicture controlsList="nodownload noremoteplayback"></video>
+             <button class="skip-btn" onclick="App.video.skip()">✕ 跳过</button>
+            <video id="mainVideo" playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
         </div>
     </div>
 
     <div class="top-bar">
         <div class="logo">
-            <div style="width:16px; height:16px; background:var(--accent); border-radius:50%; box-shadow:var(--accent-glow)"></div>
-            <span>Luckly Galaxy</span>
+            <div class="logo-dot"></div>
+            <span>Lucky Galaxy</span>
         </div>
-        <div class="nav-actions">
-            <div class="nav-btn" onclick="app.openSettings()">⚙️ 设置</div>
-            <div class="nav-btn" onclick="app.openDrawer('input')">
-                📝 名单 (<span id="remainCount">0</span>/<span id="totalCount">0</span>)
-            </div>
-            <div class="nav-btn" onclick="app.openDrawer('history')">🕒 历史</div>
-        </div>
-    </div>
-
-    <div class="universe-stage" id="universeStage">
-        <div id="placeholderText" class="winner-placeholder">WAITING...</div>
-    </div>
-
-    <div class="control-dock">
-        <div class="dock-glass">
-            <!-- 修改：这个按钮现在是“撤销上一轮” -->
-            <div class="nav-btn" onclick="app.undoLastRound()" title="撤销上一轮抽取结果" style="padding: 8px; border-radius: 50%; width: 35px; justify-content: center; font-size: 1rem;">
-                ↺
-            </div>
-            
-            <div style="width:1px; height:15px; background:rgba(255,255,255,0.2); margin:0 3px;"></div>
-
-            <div style="display:flex; align-items:center; gap:6px;">
-                <span class="dock-label">奖项</span>
-                <input type="text" id="prizeInput" class="text-input" placeholder="输入奖项" value="幸运奖" oninput="app.updatePrizePreview()">
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-                <span class="dock-label">抽取</span>
-                <input type="number" id="drawCountInput" class="num-input" value="1" min="1" onchange="app.validateInput()" oninput="app.updatePrizePreview()">
-                <span class="dock-label">人</span>
-            </div>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                <input type="checkbox" id="allowRepeat" style="accent-color:var(--accent)">
-                <span class="dock-label">可重复</span>
-            </label>
-            <button class="start-btn" onclick="app.startRoll()">开始</button>
+        <div style="display:flex; gap:10px">
+            <button class="nav-btn" onclick="App.ui.openModal('settings')"><span class="material-icons">settings</span></button>
+            <button class="nav-btn" onclick="App.ui.openDrawer('list')">
+                <span class="material-icons">people</span> 
+                <span id="labelTotal">0/0</span>
+            </button>
+            <button class="nav-btn" onclick="App.ui.openDrawer('history')"><span class="material-icons">history</span></button>
         </div>
     </div>
 
-    <!-- Settings Modal -->
-    <div id="settingsBox" class="settings-box">
-        <div class="drawer-header">
-            <div style="font-weight:700">系统设置</div>
-            <div style="cursor:pointer" onclick="app.closeSettings()">✕</div>
-        </div>
-        <div class="settings-content">
-            <div class="section-title">🎨 主题风格</div>
-            <div class="theme-grid" id="themeGrid"></div>
+    <div class="stage" id="stage">
+        <div id="placeholder" class="placeholder">WAITING</div>
+    </div>
 
-            <div class="section-title">🎬 抽取动画</div>
-            <div class="video-grid" id="videoGrid"></div>
-            <input type="file" id="videoUpload" hidden accept="video/mp4" onchange="app.handleUpload(this)">
-            
-            <div class="section-title">⚙️ 界面设置</div>
-            <div class="setting-option">
-                <div>
-                    <div class="setting-label">显示抽取人数</div>
-                    <div class="setting-description">在主界面显示"(X人)"</div>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" id="showCountSetting" onchange="app.toggleShowCount()">
-                    <span class="slider round"></span>
+    <div class="dock">
+        <div class="dock-bar">
+            <div class="dock-row-top">
+                <button class="btn-circle" onclick="App.logic.undo()" title="撤销">
+                    <span class="material-icons" style="font-size:1.2rem">undo</span>
+                </button>
+                <input type="text" id="inpPrize" value="幸运之星" oninput="App.ui.updatePreview()">
+                <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem; color:#94a3b8; cursor:pointer; flex-shrink:0">
+                    <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent)"> 可重复
                 </label>
             </div>
-            
-            <div class="setting-option">
-                <div>
-                    <div class="setting-label">显示抽奖过渡视频</div>
-                    <div class="setting-description">开启后将播放抽奖过渡动画</div>
+
+            <div class="dock-row-main">
+                <div class="stepper-group">
+                    <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
+                    <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.updatePreview()">
+                    <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
                 </div>
-                <label class="switch">
-                    <input type="checkbox" id="showTransitionVideo" checked onchange="app.toggleTransitionVideo()">
-                    <span class="slider round"></span>
-                </label>
+                
+                <div class="quick-chips">
+                    <button class="chip" onclick="App.logic.setCount(3)">3</button>
+                    <button class="chip" onclick="App.logic.setCount(5)">5</button>
+                    <button class="chip" onclick="App.logic.setCount(10)">10</button>
+                    <button class="chip" onclick="App.logic.setCount('all')">All</button>
+                </div>
+
+                <button class="btn-start" onclick="App.logic.start()">
+                    <span class="material-icons" style="font-size:1.2rem">rocket_launch</span>
+                    Start
+                </button>
             </div>
         </div>
     </div>
-    <div id="settingsOverlay" class="modal-overlay" onclick="app.closeSettings()"></div>
 
-    <!-- Input Drawer -->
-    <div id="inputDrawer" class="modal-overlay" onclick="if(event.target===this) app.closeDrawer('input')">
-        <div class="side-drawer">
-            <div class="drawer-header">
-                <div>名单管理</div>
-                <div style="cursor:pointer" onclick="app.closeDrawer('input')">✕</div>
-            </div>
-            <div class="drawer-content">
-                <div class="split-container">
-                    <div class="split-col">
-                        <div class="col-header">
-                            待抽池 (编辑) <span class="count" id="remainCountDrawer">0</span>
-                        </div>
-                        <textarea id="remainInput" class="input-area" placeholder="在此输入/粘贴名单...&#10;每行一个&#10;修改此处将更新待抽池"></textarea>
-                        <div style="margin-top:8px; display:flex; gap:8px;">
-                            <button onclick="app.clearRemaining()" style="flex:1; background:transparent; border:1px solid #ef4444; color:#ef4444; padding:5px; border-radius:6px; cursor:pointer;">清空待抽</button>
-                        </div>
+    <div class="copyright-bar">
+        Copyright © 2025 QwejayHuang. All rights reserved.
+    </div>
+
+    <div class="overlay" id="overlay_list" onclick="if(event.target===this) App.ui.closeAll()">
+        <div class="drawer">
+            <div class="d-header">名单管理 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-content">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                    <span>待抽池 (<b id="countRemain" style="color:var(--accent)">0</b>)</span>
+                    <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem" onclick="App.logic.clearRemain()">清空</button>
+                </div>
+                <textarea id="txtPool" class="full-input" placeholder="粘贴名单，每行一个名字"></textarea>
+                <div style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1)">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                        <span>已中奖 (<b id="countDrawn" style="color:#f87171">0</b>)</span>
+                        <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem; border-color:#f87171; color:#f87171" onclick="App.logic.resetAll()">全部重置</button>
                     </div>
-                    
-                    <div class="split-col">
-                        <div class="col-header">
-                            已中奖 <span class="count" id="drawnCountDrawer">0</span>
-                        </div>
-                        <div id="drawnListContainer" class="drawn-list"></div>
-                        <div style="margin-top:8px; display:flex; gap:8px;">
-                            <!-- 这里保留“全部重置”功能 -->
-                            <button onclick="app.resetAll()" style="flex:1; background:var(--accent); border:none; color:#0f172a; padding:5px; border-radius:6px; cursor:pointer; font-weight:600">全部重置 (回左侧)</button>
-                        </div>
-                    </div>
+                    <div id="listDrawn" style="max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:10px; padding:10px;"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- History Drawer -->
-    <div id="historyDrawer" class="modal-overlay" onclick="if(event.target===this) app.closeDrawer('history')">
-        <div class="side-drawer">
-            <div class="drawer-header">
-                <div>幸运记录</div>
-                <div style="cursor:pointer" onclick="app.closeDrawer('history')">✕</div>
-            </div>
-            <div class="drawer-content">
-                <div class="history-list-container" id="historyList"></div>
-                <div style="margin-top:15px; text-align:right; border-top:1px solid var(--glass-border); padding-top:12px;">
-                    <button onclick="app.clearHistory()" style="background:transparent; border:1px solid #ef4444; color:#ef4444; padding:6px 12px; border-radius:6px; cursor:pointer;">清空历史</button>
-                </div>
+    <div class="overlay" id="overlay_history" onclick="if(event.target===this) App.ui.closeAll()">
+        <div class="drawer">
+            <div class="d-header">中奖记录 <div style="display:flex; gap:10px"><button class="nav-btn" onclick="App.logic.clearHistory()"><span class="material-icons">delete</span></button><button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div></div>
+            <div class="d-content" id="listHistory"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay_settings" onclick="if(event.target===this) App.ui.closeAll()">
+        <div class="modal">
+            <div class="d-header">设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-content">
+                <h3>主题颜色</h3>
+                <div class="grid-options" id="gridThemes" style="margin:15px 0 30px"></div>
+                <h3 style="display:flex; justify-content:space-between">过场动画（默认为原神动画，版权归其公司所有） <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:5px"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:auto"> 开启</label></h3>
+                <div class="grid-options" id="gridVideos" style="margin-top:15px"></div>
+                <input type="file" id="fileVid" hidden accept="video/mp4" onchange="App.video.upload(this)">
             </div>
         </div>
     </div>
 
-    <div id="toast" class="toast">操作成功</div>
-
-    <!-- 版权信息 -->
-    <div class="copyright">
-        © 2025 Luckly Galaxy Designed by QwejayHuang
-    </div>
+    <div id="toast">提示信息</div>
 
     <script>
-        const themes = {
-            'indigo': {
-                name: '极光蓝 (默认)',
-                colors: {
-                    '--bg-deep': '#0f172a', '--accent': '#2dd4bf', '--accent-glow': '0 0 25px rgba(45, 212, 191, 0.5)',
-                    '--gradient-text-from': '#fff', '--gradient-text-to': '#a5f3fc',
-                    '--bg-grad-1': 'rgba(45, 212, 191, 0.05)', '--bg-grad-2': 'rgba(76, 29, 149, 0.3)'
-                }
-            },
-            'crimson': {
-                name: '火星红',
-                colors: {
-                    '--bg-deep': '#1a0505', '--accent': '#fb7185', '--accent-glow': '0 0 25px rgba(251, 113, 133, 0.5)',
-                    '--gradient-text-from': '#fff', '--gradient-text-to': '#fecdd3',
-                    '--bg-grad-1': 'rgba(251, 113, 133, 0.05)', '--bg-grad-2': 'rgba(153, 27, 27, 0.3)'
-                }
-            },
-            'gold': {
-                name: '黑金奢华',
-                colors: {
-                    '--bg-deep': '#000000', '--accent': '#fbbf24', '--accent-glow': '0 0 25px rgba(251, 191, 36, 0.5)',
-                    '--gradient-text-from': '#fff', '--gradient-text-to': '#fde68a',
-                    '--bg-grad-1': 'rgba(251, 191, 36, 0.05)', '--bg-grad-2': 'rgba(120, 53, 15, 0.3)'
-                }
-            },
-            'cyber': {
-                name: '赛博紫',
-                colors: {
-                    '--bg-deep': '#090014', '--accent': '#d946ef', '--accent-glow': '0 0 25px rgba(217, 70, 239, 0.5)',
-                    '--gradient-text-from': '#fff', '--gradient-text-to': '#f5d0fe',
-                    '--bg-grad-1': 'rgba(217, 70, 239, 0.05)', '--bg-grad-2': 'rgba(74, 4, 78, 0.3)'
-                }
-            }
-        };
+        const $ = s => document.querySelector(s);
+        const $$ = s => document.querySelectorAll(s);
 
-        // 视频列表
-        const videoFiles = [
-            {id: 'default', name: '默认动画', file: 'load.mp4'},
-            {id: 'load2', name: '动画2', file: 'load2.mp4'},
-            {id: 'load3', name: '动画3', file: 'load3.mp4'},
-            {id: 'load4', name: '动画4', file: 'load4.mp4'}
-        ];
-
-        const dbMgr = {
+        const DB = {
             db: null,
             init() {
-                return new Promise(resolve => {
-                    const r = indexedDB.open('GalaxyDB', 1);
-                    r.onupgradeneeded = e => {
-                        const d = e.target.result;
-                        if (!d.objectStoreNames.contains('videos')) d.createObjectStore('videos', { keyPath: 'id' });
-                    };
-                    r.onsuccess = e => { this.db = e.target.result; resolve(); };
+                return new Promise(r => {
+                    const req = indexedDB.open('LuckyGalaxyDB', 1);
+                    req.onupgradeneeded = e => e.target.result.createObjectStore('videos', { keyPath: 'id' });
+                    req.onsuccess = e => { this.db = e.target.result; r(); };
                 });
             },
-            saveVideo(v) { return new Promise(r => { this.db.transaction('videos','readwrite').objectStore('videos').put(v).oncomplete=r; }); },
-            getVideos() { return new Promise(r => { this.db.transaction('videos','readonly').objectStore('videos').getAll().onsuccess=e=>r(e.target.result); }); },
-            deleteVideo(id) { return new Promise(r => { this.db.transaction('videos','readwrite').objectStore('videos').delete(id).oncomplete=r; }); }
+            getAll: () => new Promise(r => DB.db.transaction('videos','readonly').objectStore('videos').getAll().onsuccess = e => r(e.target.result)),
+            put: v => new Promise(r => DB.db.transaction('videos','readwrite').objectStore('videos').put(v).oncomplete = r),
+            del: id => new Promise(r => DB.db.transaction('videos','readwrite').objectStore('videos').delete(id).oncomplete = r)
         };
 
-        const app = {
-            data: { 
-                remainingStudents: [], 
-                drawnStudents: [],
-                drawBatches: [], // 新增：记录每一轮的中奖名单，用于撤销
-                history: [], 
-                selectedVideoId: 'default', 
-                currentTheme: 'indigo',
-                rolling: false, 
-                winners: [], 
-                blobUrls: {}, 
-                currentPrize: '幸运奖',
-                showCount: true, // 新增：是否显示人数
-                showTransitionVideo: true, // 是否显示抽奖过渡视频
-                videoCache: {}, // 视频缓存对象
-                videoLoadStatus: {} // 视频加载状态
+        const App = {
+            state: { pool: [], drawn: [], batches: [], history: [], theme: 'blue', vidId: 'default' },
+            themes: {
+                blue: { c: '#2dd4bf', bg: '#0f172a', g2:'#a5f3fc', name: '极光蓝' },
+                red:  { c: '#f43f5e', bg: '#1a0505', g2:'#fecdd3', name: '火星红' },
+                gold: { c: '#fbbf24', bg: '#1e1a0f', g2:'#fde68a', name: '黑金' },
+                purp: { c: '#d946ef', bg: '#1a0b2e', g2:'#f5d0fe', name: '赛博紫' }
             },
-
-            async init() {
-                await dbMgr.init();
-                this.loadState();
-                this.applyTheme(this.data.currentTheme);
-                this.bindEvents();
-                this.updateUI();
-                this.renderHistory();
+            
+            init: async () => {
+                await DB.init();
+                const load = k => { try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
+                const s = App.state;
                 
-                // 显示加载状态
-                this.showLoading(true, '初始化系统...');
-                
-                try {
-                    // 预加载所有视频
-                    await this.preloadAllVideos();
-                    
-                    // 加载当前选中的视频
-                    await this.loadActiveVideo();
-                    
-                    // 初始化第一视角宇宙飞船飞行效果
-                    this.initSpaceFlightEffect();
-                    
-                    // 创建流星效果
-                    this.createShootingStars();
-                    
-                    // 更新开关状态
-                    document.getElementById('showCountSetting').checked = this.data.showCount;
-                    document.getElementById('showTransitionVideo').checked = this.data.showTransitionVideo;
-                    
-                    this.toast('系统初始化完成');
-                } catch (error) {
-                    console.error('初始化失败:', error);
-                    this.toast('部分功能加载失败，请检查网络连接');
-                } finally {
-                    // 隐藏加载状态
-                    setTimeout(() => {
-                        this.showLoading(false);
-                    }, 500);
-                }
-
-                // 强制移除所有视频的画中画功能
-                setTimeout(() => {
-                    document.querySelectorAll('video').forEach(video => {
-                        try {
-                            video.disablePictureInPicture = true;
-                            video.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
-                            video.removeAttribute('controls'); // 确保没有显示控件
-                        } catch(e) {
-                            console.log('Could not disable PiP for video:', e);
-                        }
-                    });
-                }, 1000);
-
-                // 监听动态添加的视频元素
-                const observer = new MutationObserver((mutations) => {
-                    mutations.forEach((mutation) => {
-                        mutation.addedNodes.forEach((node) => {
-                            if (node.tagName === 'VIDEO') {
-                                node.disablePictureInPicture = true;
-                                node.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
-                                node.removeAttribute('controls');
-                            }
-                            if (node.querySelectorAll && node.querySelectorAll('video').length > 0) {
-                                node.querySelectorAll('video').forEach(video => {
-                                    video.disablePictureInPicture = true;
-                                    video.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
-                                    video.removeAttribute('controls');
-                                });
-                            }
-                        });
-                    });
-                });
-
-                observer.observe(document.body, {
-                    childList: true,
-                    subtree: true
-                });
-            },
-
-            // 显示/隐藏加载状态
-            showLoading(show, text = '正在加载...') {
-                const overlay = document.getElementById('loadingOverlay');
-                const loadingText = document.querySelector('.loading-text');
-                const loadingSubtext = document.querySelector('.loading-subtext');
-                
-                if (text !== '正在加载...') {
-                    loadingText.textContent = text;
-                }
-                
-                if (show) {
-                    overlay.classList.add('active');
+                const savedPool = load('pool');
+                if (!savedPool || (savedPool.length === 0 && (!load('drawn') || load('drawn').length === 0))) {
+                    s.pool = Array.from({length: 35}, (_, i) => String(i + 1));
                 } else {
-                    overlay.classList.remove('active');
+                    s.pool = savedPool || [];
+                }
+
+                s.drawn = load('drawn') || [];
+                s.batches = load('batches') || [];
+                s.history = load('history') || [];
+                s.theme = load('theme') || 'blue';
+                s.vidId = load('vidId') || 'default';
+                
+                $('#txtPool').value = s.pool.join('\n');
+                $('#checkVideo').checked = (load('vidEnabled') !== false);
+                
+                $('#txtPool').addEventListener('input', e => {
+                    const txt = e.target.value;
+                    s.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
+                    App.data.save();
+                    App.ui.refreshInfo();
+                });
+
+                App.ui.applyTheme(s.theme);
+                App.canvas.init(); 
+                App.ui.refreshInfo();
+                App.ui.renderHistory();
+                App.ui.updatePreview();
+                App.video.preload();
+            },
+
+            data: {
+                save: () => {
+                    const s = App.state;
+                    localStorage.setItem('pool', JSON.stringify(s.pool));
+                    localStorage.setItem('drawn', JSON.stringify(s.drawn));
+                    localStorage.setItem('batches', JSON.stringify(s.batches));
+                    localStorage.setItem('history', JSON.stringify(s.history));
+                    localStorage.setItem('theme', s.theme);
+                    localStorage.setItem('vidId', s.vidId);
+                    localStorage.setItem('vidEnabled', $('#checkVideo').checked);
                 }
             },
 
-            // 预加载所有视频 - 使用更高效的缓冲策略
-            async preloadAllVideos() {
-                return new Promise(async (resolve) => {
-                    const preloadContainer = document.getElementById('videoPreloadContainer');
-                    preloadContainer.innerHTML = '';
-                    
-                    // 创建所有内置视频的预加载元素
-                    const promises = [];
-                    
-                    // 预加载内置视频
-                    videoFiles.forEach(video => {
-                        const promise = this.preloadVideo(video.file, video.id)
-                            .then(() => {
-                                console.log(`视频 ${video.name} 预加载成功`);
-                            })
-                            .catch(error => {
-                                console.error(`视频 ${video.name} 预加载失败:`, error);
-                                this.data.videoLoadStatus[video.id] = false;
-                            });
-                        promises.push(promise);
-                    });
-                    
-                    // 预加载用户上传的视频
-                    try {
-                        const userVideos = await dbMgr.getVideos();
-                        userVideos.forEach(video => {
-                            const blobUrl = URL.createObjectURL(video.blob);
-                            const promise = this.preloadVideo(blobUrl, video.id)
-                                .then(() => {
-                                    console.log(`用户视频 ${video.name} 预加载成功`);
-                                    this.data.blobUrls[video.id] = blobUrl;
-                                })
-                                .catch(error => {
-                                    console.error(`用户视频 ${video.name} 预加载失败:`, error);
-                                    this.data.videoLoadStatus[video.id] = false;
-                                    URL.revokeObjectURL(blobUrl);
-                                });
-                            promises.push(promise);
-                        });
-                    } catch (error) {
-                        console.error('获取用户视频失败:', error);
-                    }
-                    
-                    // 等待所有视频预加载完成
-                    Promise.allSettled(promises).then(() => {
-                        console.log('所有视频预加载完成');
-                        resolve();
-                    });
-                    
-                    // 如果超过10秒，强制resolve以避免卡死
-                    setTimeout(() => {
-                        resolve();
-                    }, 10000);
-                });
-            },
-
-            // 预加载单个视频
-            preloadVideo(src, videoId) {
-                return new Promise((resolve, reject) => {
-                    // 检查是否已经缓存
-                    if (this.data.videoCache[videoId]) {
-                        resolve();
-                        return;
-                    }
-                    
-                    const video = document.createElement('video');
-                    video.preload = 'auto';
-                    video.muted = true;
-                    video.loop = true;
-                    video.playsInline = true;
-                    video.disablePictureInPicture = true;
-                    video.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
-                    video.crossOrigin = 'anonymous';
-                    
-                    // 设置视频源
-                    video.src = src;
-                    
-                    // 缓存视频元素
-                    this.data.videoCache[videoId] = video;
-                    this.data.videoLoadStatus[videoId] = true;
-                    
-                    // 添加到预加载容器
-                    const preloadContainer = document.getElementById('videoPreloadContainer');
-                    preloadContainer.appendChild(video);
-                    
-                    // 监听加载事件
-                    let loaded = false;
-                    let timeoutId;
-                    
-                    const onLoad = () => {
-                        if (loaded) return;
-                        loaded = true;
-                        clearTimeout(timeoutId);
-                        resolve();
+            canvas: {
+                ctx: null, stars: [], width: 0, height: 0, animId: null,
+                init() {
+                    const cvs = $('#bgCanvas');
+                    this.ctx = cvs.getContext('2d');
+                    const resize = () => {
+                        const dpr = window.devicePixelRatio || 1;
+                        this.width = window.innerWidth;
+                        this.height = window.innerHeight;
+                        cvs.width = this.width * dpr;
+                        cvs.height = this.height * dpr;
+                        this.ctx.scale(dpr, dpr);
                     };
-                    
-                    const onError = (error) => {
-                        if (loaded) return;
-                        loaded = true;
-                        clearTimeout(timeoutId);
-                        reject(error);
-                    };
-                    
-                    // 设置超时
-                    timeoutId = setTimeout(() => {
-                        if (!loaded) {
-                            onError(new Error('视频加载超时'));
-                        }
-                    }, 5000);
-                    
-                    // 监听事件
-                    video.addEventListener('loadeddata', onLoad);
-                    video.addEventListener('canplaythrough', onLoad);
-                    video.addEventListener('error', onError);
-                    
-                    // 尝试加载
-                    video.load();
-                    
-                    // 尝试播放以触发预加载
-                    video.play().then(() => {
-                        video.pause();
-                    }).catch(e => {
-                        console.log('自动播放被阻止，但不影响预加载:', e);
+                    window.addEventListener('resize', resize);
+                    resize();
+
+                    for(let i=0; i<800; i++) this.stars.push({
+                        x: Math.random() * 2000 - 1000,
+                        y: Math.random() * 2000 - 1000,
+                        z: Math.random() * 1000,
+                        size: Math.random() * 2 + 0.5 
                     });
-                });
-            },
-
-            // 初始化第一视角宇宙飞船飞行效果
-            initSpaceFlightEffect() {
-                const starField = document.getElementById('starField');
-                const totalStars = 300; // 星星总数
-                
-                // 创建不同距离的星星层，增加深度感
-                const layers = [
-                    { speed: 0.3, sizeRange: [1, 2], count: Math.floor(totalStars * 0.2) },  // 最远层
-                    { speed: 0.6, sizeRange: [1.5, 3], count: Math.floor(totalStars * 0.3) }, // 中间层
-                    { speed: 1.0, sizeRange: [2, 4], count: Math.floor(totalStars * 0.3) },   // 较近层
-                    { speed: 1.5, sizeRange: [3, 6], count: Math.floor(totalStars * 0.2) }    // 最近层
-                ];
-                
-                let starIndex = 0;
-                
-                layers.forEach((layer, layerIndex) => {
-                    for (let i = 0; i < layer.count; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'star';
-                        star.dataset.layer = layerIndex;
-                        star.dataset.speed = layer.speed;
-                        
-                        // 随机大小
-                        const size = Math.random() * (layer.sizeRange[1] - layer.sizeRange[0]) + layer.sizeRange[0];
-                        star.style.width = `${size}px`;
-                        star.style.height = `${size}px`;
-                        
-                        // 随机初始位置
-                        const x = Math.random() * 100;
-                        const y = Math.random() * 100;
-                        star.style.left = `${x}%`;
-                        star.style.top = `${y}%`;
-                        
-                        // 设置亮度和透明度，远处的星星更暗
-                        const opacity = 0.3 + (layerIndex / layers.length) * 0.7;
-                        star.style.opacity = opacity;
-                        
-                        // 添加闪烁效果
-                        const twinkleDuration = 2 + Math.random() * 3;
-                        star.style.animation = `twinkle ${twinkleDuration}s ease-in-out infinite`;
-                        star.style.animationDelay = `${Math.random() * 5}s`;
-                        
-                        // 存储原始位置和速度
-                        star.dataset.originalX = x;
-                        star.dataset.originalY = y;
-                        star.dataset.vx = (x - 50) / 50 * layer.speed; // 向屏幕中心汇聚的速度分量
-                        star.dataset.vy = (y - 50) / 50 * layer.speed;
-                        
-                        starField.appendChild(star);
-                        starIndex++;
-                    }
-                });
-                
-                // 开始动画循环
-                this.animateStars();
-            },
-            
-            // 动画循环 - 让星星向后移动（第一视角飞行效果）
-            animateStars() {
-                const stars = document.querySelectorAll('.star');
-                const starField = document.getElementById('starField');
-                
-                const animate = () => {
-                    stars.forEach(star => {
-                        // 获取当前位置
-                        let x = parseFloat(star.style.left);
-                        let y = parseFloat(star.style.top);
-                        
-                        // 获取速度
-                        const speed = parseFloat(star.dataset.speed);
-                        const vx = parseFloat(star.dataset.vx);
-                        const vy = parseFloat(star.dataset.vy);
-                        
-                        // 向屏幕中心移动（模拟向前飞行）
-                        x += vx * 0.05;
-                        y += vy * 0.05;
-                        
-                        // 如果星星移出屏幕，重置到随机位置
-                        if (x < -10 || x > 110 || y < -10 || y > 110) {
-                            x = Math.random() * 100;
-                            y = Math.random() * 100;
-                            star.dataset.vx = (x - 50) / 50 * parseFloat(star.dataset.speed);
-                            star.dataset.vy = (y - 50) / 50 * parseFloat(star.dataset.speed);
+                    this.loop();
+                },
+                loop() {
+                    const { ctx, width, height, stars } = this;
+                    const cx = width / 2;
+                    const cy = height / 2;
+                    
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = "white";
+                    
+                    stars.forEach(s => {
+                        s.z -= 1.5; 
+                        if(s.z <= 0) {
+                            s.z = 1000;
+                            s.x = Math.random() * 2000 - 1000;
+                            s.y = Math.random() * 2000 - 1000;
                         }
                         
-                        // 更新位置
-                        star.style.left = `${x}%`;
-                        star.style.top = `${y}%`;
-                    });
-                    
-                    requestAnimationFrame(animate);
-                };
-                
-                animate();
-            },
-            
-            // 创建真实流星效果（完全重构版）
-            createShootingStars() {
-                const container = document.getElementById('spaceFlightContainer');
-                
-                const createMeteor = () => {
-                    const meteor = document.createElement('div');
-                    meteor.className = 'shooting-star';
-                    
-                    // ✅ 1. 随机大小 (1.5px ~ 6px) - 更符合真实流星比例
-                    const headSize = 1.5 + Math.random() * 4.5;
-                    meteor.style.setProperty('--head-size', `${headSize}px`);
-                    
-                    // ✅ 2. 尾巴长度 = 头部大小 × 随机倍数 (20~40倍) - 更长更自然的尾迹
-                    const tailLength = headSize * (20 + Math.random() * 20);
-                    meteor.style.setProperty('--tail-length', `${tailLength}px`);
-                    
-                    // ✅ 3. 精确计算起始点和终点，确保不同方向的流星
-                    let startX, startY, endX, endY;
-                    
-                    // 随机选择流星进入方向 (左上、右上、左中、顶部)
-                    const direction = Math.floor(Math.random() * 4);
-                    
-                    switch(direction) {
-                        case 0: // 左上到右下
-                            startX = -5 - Math.random() * 10;
-                            startY = -5 - Math.random() * 10;
-                            endX = 80 + Math.random() * 30;
-                            endY = 70 + Math.random() * 40;
-                            break;
-                        case 1: // 右上到左下
-                            startX = 105 + Math.random() * 10;
-                            startY = -5 - Math.random() * 10;
-                            endX = -20 - Math.random() * 20;
-                            endY = 70 + Math.random() * 40;
-                            break;
-                        case 2: // 左中到右下
-                            startX = -5 - Math.random() * 10;
-                            startY = 20 + Math.random() * 40;
-                            endX = 90 + Math.random() * 20;
-                            endY = 80 + Math.random() * 30;
-                            break;
-                        case 3: // 顶部到底部
-                        default:
-                            startX = 20 + Math.random() * 60;
-                            startY = -5 - Math.random() * 10;
-                            endX = startX + (-15 + Math.random() * 30); // 轻微偏移
-                            endY = 90 + Math.random() * 20;
-                            break;
-                    }
-                    
-                    meteor.style.left = `${startX}vw`;
-                    meteor.style.top = `${startY}vh`;
-                    
-                    // 计算实际移动距离和角度
-                    const deltaX = endX - startX;
-                    const deltaY = endY - startY;
-                    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-                    
-                    // ✅ 4. 精确计算旋转角度，确保流星头部指向运动方向
-                    const angle = Math.atan2(deltaY, deltaX) * 180 / Math.PI;
-                    meteor.style.setProperty('--rotate-angle', `${angle}deg`);
-                    
-                    // 设置终点
-                    meteor.style.setProperty('--end-x', `${endX - startX}vw`);
-                    meteor.style.setProperty('--end-y', `${endY - startY}vh`);
-                    
-                    // ✅ 5. 根据距离调整动画时长 (1.5s ~ 4s) - 更优雅的坠落速度
-                    const baseDuration = 1.5 + (distance / 100) * 1.5; // 距离越长，时间越长
-                    const duration = baseDuration * (0.8 + Math.random() * 0.4); // 加入轻微随机性
-                    meteor.style.setProperty('--duration', `${duration}s`);
-                    
-                    // ✅ 6. 添加缓动函数，模拟重力加速度效果
-                    meteor.style.animation = `
-                        shoot-realistic ${duration}s cubic-bezier(0.25, 0.1, 0.25, 1.0) forwards,
-                        twinkle-head ${duration * 0.6}s ease-in-out infinite
-                    `;
-                    
-                    // ✅ 7. 随机延迟入场（更自然）
-                    const delay = Math.random() * 0.5;
-                    meteor.style.animationDelay = `${delay}s`;
-                    
-                    container.appendChild(meteor);
-                    
-                    // ✅ 8. 动画结束后自动移除
-                    setTimeout(() => {
-                        if (meteor.parentNode) {
-                            meteor.remove();
-                        }
-                    }, (duration + delay) * 1000 + 200);
-                };
-                
-                // ✅ 9. 使用更自然的间隔生成流星
-                const meteorInterval = () => {
-                    createMeteor();
-                    // 下一颗流星在 1.5~6 秒后出现（加入更多变化）
-                    setTimeout(meteorInterval, 1500 + Math.random() * 4500);
-                };
-                
-                // 启动流星雨
-                setTimeout(meteorInterval, 500 + Math.random() * 1000);
-            },
-
-            loadState() {
-                const r = localStorage.getItem('remainingStudents');
-                if(r) this.data.remainingStudents = JSON.parse(r);
-                
-                const d = localStorage.getItem('drawnStudents');
-                if(d) this.data.drawnStudents = JSON.parse(d);
-                
-                // 加载抽取批次记录
-                const b = localStorage.getItem('drawBatches');
-                if(b) this.data.drawBatches = JSON.parse(b);
-
-                // 加载显示人数设置
-                const sc = localStorage.getItem('showCount');
-                if(sc !== null) this.data.showCount = sc === 'true';
-                
-                // 加载是否显示过渡视频设置
-                const stv = localStorage.getItem('showTransitionVideo');
-                if(stv !== null) this.data.showTransitionVideo = stv === 'true';
-                
-                // 兼容旧数据
-                if(!r && !d) {
-                    const old = localStorage.getItem('students');
-                    if(old) this.data.remainingStudents = JSON.parse(old);
-                }
-
-                document.getElementById('remainInput').value = this.data.remainingStudents.join('\n');
-                
-                const h = localStorage.getItem('history');
-                if(h) this.data.history = JSON.parse(h);
-                
-                const vid = localStorage.getItem('videoId');
-                if(vid) this.data.selectedVideoId = vid;
-                
-                const th = localStorage.getItem('theme');
-                if(th && themes[th]) this.data.currentTheme = th;
-            },
-
-            parseInput(v) {
-                const l = v.split('\n').map(x=>x.trim()).filter(x=>x);
-                this.data.remainingStudents = l;
-                this.saveData();
-                this.updateUI();
-            },
-
-            saveData() {
-                localStorage.setItem('remainingStudents', JSON.stringify(this.data.remainingStudents));
-                localStorage.setItem('drawnStudents', JSON.stringify(this.data.drawnStudents));
-                localStorage.setItem('drawBatches', JSON.stringify(this.data.drawBatches));
-                localStorage.setItem('showCount', this.data.showCount);
-                localStorage.setItem('showTransitionVideo', this.data.showTransitionVideo);
-            },
-
-            // 撤销上一轮 (Dock 按钮功能)
-            undoLastRound() {
-                if(this.data.drawBatches.length === 0) return this.toast('没有可撤销的记录');
-                
-                if(confirm('确定撤销上一轮抽取结果？\n中奖人员将回退到待抽名单。')) {
-                    // 1. 取出最后一轮的名单
-                    const lastRoundWinners = this.data.drawBatches.pop();
-                    
-                    // 2. 从“已中奖”中移除这些名字
-                    this.data.drawnStudents = this.data.drawnStudents.filter(name => !lastRoundWinners.includes(name));
-                    
-                    // 3. 将这些名字加回“待抽” (防止重复添加)
-                    lastRoundWinners.forEach(name => {
-                        if(!this.data.remainingStudents.includes(name)) {
-                            this.data.remainingStudents.unshift(name); // 加到最前面
+                        const scale = 500 / s.z;
+                        const x2d = cx + s.x * scale;
+                        const y2d = cy + s.y * scale;
+                        const s2d = s.size * scale;
+                        
+                        if(x2d > 0 && x2d < width && y2d > 0 && y2d < height) {
+                            const alpha = Math.min(1, (1000 - s.z) / 500); 
+                            ctx.globalAlpha = alpha;
+                            ctx.beginPath();
+                            ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2);
+                            ctx.fill();
                         }
                     });
+                    this.animId = requestAnimationFrame(() => this.loop());
+                }
+            },
 
-                    // 4. 同时移除最新的历史记录
-                    if(this.data.history.length > 0) {
-                        this.data.history.shift();
+            logic: {
+                adjustCount: (delta) => {
+                    const input = $('#inpCount');
+                    let val = parseInt(input.value) || 1;
+                    val += delta;
+                    if (val < 1) val = 1;
+                    if (!$('#checkRepeat').checked && val > App.state.pool.length) { val = Math.max(1, App.state.pool.length); }
+                    input.value = val;
+                    App.ui.updatePreview();
+                },
+                setCount: (n) => {
+                    const input = $('#inpCount');
+                    if (n === 'all') { input.value = Math.max(1, App.state.pool.length); } else { input.value = n; }
+                    App.ui.updatePreview();
+                },
+
+                start: async () => {
+                    const s = App.state;
+                    const count = parseInt($('#inpCount').value) || 1;
+                    const isRepeat = $('#checkRepeat').checked;
+                    
+                    if(s.pool.length === 0) return App.ui.toast('池子里没名字啦！');
+                    if(s.pool.length < count && !isRepeat) return App.ui.toast(`人数不足！池内仅 ${s.pool.length} 人`);
+
+                    const winners = [];
+                    const tempPool = [...s.pool];
+                    
+                    for(let i=0; i<count; i++) {
+                        if(tempPool.length === 0) break;
+                        const idx = Math.floor(Math.random() * tempPool.length);
+                        winners.push(tempPool[idx]);
+                        tempPool.splice(idx, 1);
                     }
 
-                    // 5. 更新UI
-                    document.getElementById('remainInput').value = this.data.remainingStudents.join('\n');
-                    localStorage.setItem('history', JSON.stringify(this.data.history));
-                    this.saveData();
-                    this.updateUI();
-                    this.renderHistory();
-                    this.toast('已撤销上一轮');
-                }
-            },
-
-            // 全部重置 (侧边栏按钮功能)
-            resetAll() {
-                if(this.data.drawnStudents.length === 0) return this.toast('没有已中奖人员需重置');
-                if(confirm('确定将所有已中奖人员移回待抽池吗？\n这将清空所有抽取批次记录。')) {
-                    this.data.remainingStudents = [...this.data.remainingStudents, ...this.data.drawnStudents];
-                    this.data.drawnStudents = [];
-                    this.data.drawBatches = []; // 清空批次记录
-                    
-                    document.getElementById('remainInput').value = this.data.remainingStudents.join('\n');
-                    this.saveData();
-                    this.updateUI();
-                    this.toast('名单已全部重置');
-                }
-            },
-            
-            clearRemaining() {
-                if(confirm('确定清空待抽名单？')) {
-                    this.data.remainingStudents = [];
-                    document.getElementById('remainInput').value = '';
-                    this.saveData();
-                    this.updateUI();
-                }
-            },
-
-            updateUI() { 
-                const rCount = this.data.remainingStudents.length;
-                const dCount = this.data.drawnStudents.length;
-                document.getElementById('remainCount').innerText = rCount;
-                document.getElementById('totalCount').innerText = rCount + dCount;
-                document.getElementById('remainCountDrawer').innerText = rCount;
-                document.getElementById('drawnCountDrawer').innerText = dCount;
-                const container = document.getElementById('drawnListContainer');
-                container.innerHTML = this.data.drawnStudents.map(name => 
-                    `<div class="drawn-item"><span>${name}</span><span style="color:var(--accent)">✓</span></div>`
-                ).join('');
-            },
-
-            startRoll() {
-                if(this.data.remainingStudents.length === 0) {
-                    if(document.getElementById('allowRepeat').checked && this.data.drawnStudents.length > 0) {
-                        if(confirm('待抽池已空。因为开启了“可重复”，是否将已中奖人员重置回待抽池？')) {
-                            this.resetAll();
-                            return;
-                        }
+                    if(!isRepeat) {
+                        s.pool = tempPool;
+                        s.drawn = [...winners, ...s.drawn];
                     }
-                    this.openDrawer('input'); 
-                    return this.toast('待抽池为空，请先添加名单'); 
-                }
-                if(this.data.rolling) return;
-                
-                this.validateInput();
-                const count = parseInt(document.getElementById('drawCountInput').value);
-                const repeat = document.getElementById('allowRepeat').checked;
-                let pool = [...this.data.remainingStudents];
+                    s.batches.push(winners);
+                    
+                    const prize = $('#inpPrize').value;
+                    s.history.unshift({ t: new Date().toLocaleTimeString(), p: prize, n: winners.join(', ') });
+                    if(s.history.length > 50) s.history.pop();
+                    
+                    App.data.save();
+                    App.ui.refreshInfo();
+                    $('#txtPool').value = s.pool.join('\n');
 
-                if (pool.length < count) {
-                    if(!confirm(`待抽名单仅剩 ${pool.length} 人，不足 ${count} 人。\n是否直接抽取剩余所有人？`)) return;
-                }
-
-                let wins = [];
-                let actualDrawCount = Math.min(count, pool.length);
-
-                for(let i=0; i<actualDrawCount; i++) {
-                    const idx = Math.floor(Math.random() * pool.length);
-                    wins.push(pool[idx]);
-                    pool.splice(idx, 1);
-                }
-
-                if (!repeat) {
-                    this.data.remainingStudents = this.data.remainingStudents.filter(n => !wins.includes(n));
-                    this.data.drawnStudents = [...wins, ...this.data.drawnStudents];
-                }
-                
-                // 记录这一轮的名单到批次数组，用于撤销
-                this.data.drawBatches.push(wins);
-
-                this.saveData();
-                document.getElementById('remainInput').value = this.data.remainingStudents.join('\n');
-                this.updateUI();
-
-                this.data.winners = wins;
-                
-                // 检查是否需要显示过渡视频
-                if (this.data.showTransitionVideo) {
-                    this.startRollWithVideo();
-                } else {
-                    // 直接显示结果，不播放视频
-                    this.finishRollWithoutVideo();
-                }
-            },
-            
-            // 带视频的抽奖流程
-            async startRollWithVideo() {
-                this.data.rolling = true;
-                
-                // 检查视频是否加载成功
-                const videoLoaded = this.data.videoLoadStatus[this.data.selectedVideoId] !== false;
-                
-                if (!videoLoaded) {
-                    this.toast('视频加载失败，将直接显示结果');
-                    this.finishRollWithoutVideo();
-                    return;
-                }
-                
-                const layer = document.getElementById('videoLayer');
-                layer.classList.add('active');
-                const v = document.getElementById('mainVideo');
-                
-                try {
-                    // 从缓存中获取视频或重新加载
-                    if (this.data.videoCache[this.data.selectedVideoId]) {
-                        // 使用预加载的视频
-                        const cachedVideo = this.data.videoCache[this.data.selectedVideoId];
-                        v.src = cachedVideo.src;
-                    } else {
-                        // 重新加载视频
-                        await this.loadActiveVideo();
+                    if($('#checkVideo').checked) { await App.video.play(); }
+                    App.ui.showResult(winners, prize);
+                },
+                undo: () => {
+                    const s = App.state;
+                    if(s.batches.length === 0) return App.ui.toast('没有可撤销的记录');
+                    if(!confirm('确定撤销上一轮？')) return;
+                    const lastBatch = s.batches.pop();
+                    if(!$('#checkRepeat').checked) {
+                        s.drawn = s.drawn.filter(n => !lastBatch.includes(n));
+                        s.pool = [...lastBatch, ...s.pool];
                     }
-                    
-                    v.currentTime = 0;
-                    v.muted = false;
-                    
-                    // 尝试播放视频
-                    await v.play();
-                    
-                    // 设置结束事件
-                    v.onended = () => this.finishRoll();
-                    
-                    // 如果视频在3秒内没有开始播放，跳过
-                    setTimeout(() => {
-                        if (this.data.rolling && v.paused && v.currentTime === 0) {
-                            this.toast('视频播放失败，跳过动画');
-                            this.finishRoll();
-                        }
-                    }, 3000);
-                    
-                } catch (error) {
-                    console.error('视频播放失败:', error);
-                    this.toast('视频播放失败，跳过动画');
-                    this.finishRoll();
-                }
-            },
-            
-            // 不带视频的抽奖流程（直接显示结果）
-            finishRollWithoutVideo() {
-                this.data.rolling = false;
-                this.renderGalaxy(this.data.winners);
-                this.addHist(this.data.winners, this.data.currentPrize);
-            },
-
-            finishRoll() {
-                if(!this.data.rolling) return;
-                document.getElementById('videoLayer').classList.remove('active');
-                this.renderGalaxy(this.data.winners);
-                this.addHist(this.data.winners, this.data.currentPrize);
-                this.data.rolling = false;
-            },
-
-            renderGalaxy(list) {
-                const stage = document.getElementById('universeStage');
-                stage.innerHTML = ''; 
-                const wrapper = document.createElement('div');
-                wrapper.className = 'result-wrapper';
-
-                const title = document.createElement('div');
-                title.className = 'prize-title-display';
-                
-                // 根据设置决定是否显示人数
-                const countText = this.data.showCount ? ` (${list.length}人)` : '';
-                title.innerText = `${this.data.currentPrize}${countText}`;
-                wrapper.appendChild(title);
-
-                const count = list.length;
-                if (count === 1) {
-                    const el = document.createElement('div');
-                    el.className = 'winner-single';
-                    el.innerText = list[0];
-                    wrapper.appendChild(el);
-                    stage.appendChild(wrapper);
-                    return;
-                }
-
-                const container = document.createElement('div');
-                container.className = 'result-grid';
-                
-                // 字体阶梯逻辑
-                let fontSize;
-                if (count <= 2) fontSize = 'clamp(3rem, 10vw, 5rem)';
-                else if (count <= 5) fontSize = 'clamp(2.5rem, 8vw, 4rem)';
-                else if (count <= 10) fontSize = 'clamp(2rem, 6vw, 3rem)';
-                else if (count <= 20) fontSize = 'clamp(1.5rem, 4vw, 2.5rem)';
-                else if (count <= 50) fontSize = '1.2rem';
-                else fontSize = '0.9rem';
-
-                list.forEach((name, i) => {
-                    const item = document.createElement('div');
-                    item.className = 'grid-item';
-                    item.innerText = name;
-                    item.style.fontSize = fontSize;
-                    item.style.animationDelay = (i * 0.04) + 's';
-                    container.appendChild(item);
-                });
-                wrapper.appendChild(container);
-                stage.appendChild(wrapper);
-            },
-
-            bindEvents() {
-                let t;
-                document.getElementById('remainInput').addEventListener('input', e => {
-                    clearTimeout(t);
-                    t = setTimeout(() => this.parseInput(e.target.value), 400);
-                });
-            },
-
-            validateInput() { const inp = document.getElementById('drawCountInput'); let v = parseInt(inp.value); if(isNaN(v) || v<1) v=1; inp.value = v; },
-            openDrawer(id) { document.getElementById(id+'Drawer').classList.add('open'); },
-            closeDrawer(id) { document.getElementById(id+'Drawer').classList.remove('open'); },
-            async openSettings() { 
-                document.getElementById('settingsBox').classList.add('open'); 
-                document.getElementById('settingsOverlay').classList.add('open'); 
-                this.renderThemes(); 
-                await this.renderVideos(); 
-            },
-            closeSettings() { 
-                document.getElementById('settingsBox').classList.remove('open'); 
-                document.getElementById('settingsOverlay').classList.remove('open'); 
-                document.querySelectorAll('video').forEach(v=>v.pause()); 
-            },
-            
-            async renderVideos() {
-                const grid = document.getElementById('videoGrid'); grid.innerHTML = '';
-                
-                // 添加所有内置视频
-                videoFiles.forEach(video => {
-                    this.createVidCard(video.id, video.name, video.file, grid);
-                });
-                
-                const vids = await dbMgr.getVideos();
-                vids.forEach(v => {
-                    if(!this.data.blobUrls[v.id]) this.data.blobUrls[v.id] = URL.createObjectURL(v.blob);
-                    this.createVidCard(v.id, v.name, this.data.blobUrls[v.id], grid, true);
-                });
-                
-                const add = document.createElement('div'); add.className='upload-card';
-                add.innerHTML = '<span>+ 上传</span>'; add.onclick=()=>document.getElementById('videoUpload').click();
-                grid.appendChild(add);
-            },
-            
-            createVidCard(id, name, src, parent, del = false) {
-                const d = document.createElement('div');
-                const active = this.data.selectedVideoId === id ? 'active' : '';
-                d.className = `video-card ${active}`;
-                
-                // 创建视频元素并设置所有必要属性
-                const videoEl = document.createElement('video');
-                videoEl.src = src;
-                videoEl.muted = true;
-                videoEl.loop = true;
-                videoEl.playsInline = true;
-                videoEl.disablePictureInPicture = true;
-                videoEl.setAttribute('controlsList', 'nodownload noremoteplayback nofullscreen noplaybackrate');
-                videoEl.setAttribute('webkit-playsinline', '');
-                videoEl.style.outline = 'none';
-                
-                // 添加播放/暂停事件
-                videoEl.addEventListener('mouseenter', () => {
-                    videoEl.play().catch(e => console.log('Play failed:', e));
-                });
-                videoEl.addEventListener('mouseleave', () => {
-                    videoEl.pause();
-                });
-                
-                // 构建卡片内容
-                let cardContent = '';
-                if (del) {
-                    cardContent = `
-                        <div style="position:absolute;top:5px;right:5px;color:red;font-weight:bold;z-index:9;cursor:pointer;" onclick="event.stopPropagation(); app.delVideo(event,'${id}')">✕</div>
-                        <div style="position:absolute;bottom:0;width:100%;padding:5px;background:rgba(0,0,0,0.7);color:white;font-size:0.8rem;text-align:center;">${name}</div>
-                    `;
-                } else {
-                    cardContent = `
-                        <div style="position:absolute;bottom:0;width:100%;padding:5px;background:rgba(0,0,0,0.7);color:white;font-size:0.8rem;text-align:center;">${name}</div>
-                    `;
-                }
-                
-                d.innerHTML = cardContent;
-                d.insertBefore(videoEl, d.firstChild);
-                
-                d.onclick = (e) => {
-                    if (e.target.tagName !== 'DIV' || !e.target.innerText.includes('✕')) {
-                        this.selVideo(id);
+                    s.history.shift();
+                    App.data.save();
+                    $('#txtPool').value = s.pool.join('\n');
+                    App.ui.refreshInfo();
+                    App.ui.toast('已撤销');
+                    $('#stage').innerHTML = `<div id="placeholder" class="placeholder ready">READY</div>`;
+                    App.ui.updatePreview();
+                    App.ui.renderHistory();
+                },
+                clearRemain: () => { if(confirm('清空待抽池？')) { App.logic.updatePool(''); $('#txtPool').value=''; } },
+                updatePool: (txt) => {
+                     App.state.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
+                     App.data.save();
+                     App.ui.refreshInfo();
+                },
+                resetAll: () => {
+                    if(confirm('重置数据？将自动生成 1-35 的名单。')) {
+                        App.state.pool = Array.from({length: 35}, (_, i) => String(i + 1));
+                        App.state.drawn = [];
+                        App.state.batches = [];
+                        App.data.save();
+                        $('#txtPool').value = App.state.pool.join('\n');
+                        App.ui.refreshInfo();
+                        App.ui.renderHistory();
+                        App.ui.toast('已重置 (1-35)');
+                        $('#stage').innerHTML = `<div id="placeholder" class="placeholder ready">READY</div>`;
+                        App.ui.updatePreview();
                     }
-                };
-                
-                parent.appendChild(d);
+                },
+                clearHistory: () => { if(confirm('清空记录？')) { App.state.history=[]; App.data.save(); App.ui.renderHistory(); } }
             },
-            
-            selVideo(id) { 
-                this.data.selectedVideoId=id; 
-                localStorage.setItem('videoId', id); 
-                this.loadActiveVideo(); 
-                this.renderVideos(); 
-                this.toast('视频已设置'); 
-            },
-            
-            async handleUpload(inp) { 
-                const f=inp.files[0]; 
-                if(!f)return; 
-                if(f.size>50*1024*1024) return this.toast('最大支持 50MB'); 
-                const videoId = 'v_'+Date.now();
-                await dbMgr.saveVideo({id:videoId, name:f.name, blob:f}); 
-                inp.value=''; 
-                
-                // 预加载新上传的视频
-                const blobUrl = URL.createObjectURL(f);
-                try {
-                    await this.preloadVideo(blobUrl, videoId);
-                    this.data.blobUrls[videoId] = blobUrl;
-                    
-                    // 设置为当前选中的视频
-                    this.data.selectedVideoId = videoId;
-                    localStorage.setItem('videoId', videoId);
-                    await this.loadActiveVideo();
-                    await this.renderVideos();
-                    
-                    this.toast('上传成功');
-                } catch (error) {
-                    console.error('视频预加载失败:', error);
-                    URL.revokeObjectURL(blobUrl);
-                    this.toast('视频上传成功，但预加载失败');
-                }
-            },
-            
-            async delVideo(e,id) { 
-                e.stopPropagation(); 
-                if(confirm('删除视频?')) { 
-                    await dbMgr.deleteVideo(id); 
-                    if(this.data.selectedVideoId===id) this.selVideo('default'); 
-                    delete this.data.blobUrls[id];
-                    delete this.data.videoCache[id];
-                    delete this.data.videoLoadStatus[id];
-                    await this.renderVideos(); 
-                    this.toast('视频已删除'); 
-                } 
-            },
-            
-            async loadActiveVideo() { 
-                const v = document.getElementById('mainVideo'); 
-                const selectedVideo = videoFiles.find(vid => vid.id === this.data.selectedVideoId);
-                
-                try {
-                    if(selectedVideo) {
-                        // 使用预加载的视频或重新加载
-                        if (this.data.videoCache[selectedVideo.id]) {
-                            v.src = this.data.videoCache[selectedVideo.id].src;
-                        } else {
-                            v.src = selectedVideo.file;
-                        }
-                        
-                        // 设置加载错误处理
-                        v.onerror = () => {
-                            console.error('视频加载失败，使用默认视频');
-                            // 如果本地文件加载失败，使用默认备用视频
-                            v.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
-                            this.data.videoLoadStatus[this.data.selectedVideoId] = false;
-                        };
-                    } else {
-                        // 查找用户上传的视频
-                        const userVideos = await dbMgr.getVideos();
-                        const userVideo = userVideos.find(x => x.id === this.data.selectedVideoId); 
-                        if(userVideo) {
-                            if (this.data.videoCache[userVideo.id]) {
-                                v.src = this.data.videoCache[userVideo.id].src;
-                            } else {
-                                const blobUrl = URL.createObjectURL(userVideo.blob);
-                                v.src = blobUrl;
-                                this.data.blobUrls[userVideo.id] = blobUrl;
-                            }
-                        } else {
-                            this.data.selectedVideoId = 'default'; 
-                            await this.loadActiveVideo();
-                        }
+
+            ui: {
+                refreshInfo: () => {
+                    const s = App.state;
+                    const total = s.pool.length + s.drawn.length;
+                    $('#labelTotal').innerText = `${s.pool.length}/${total}`;
+                    $('#countRemain').innerText = s.pool.length;
+                    $('#countDrawn').innerText = s.drawn.length;
+                    $('#listDrawn').innerHTML = s.drawn.map(n => `<div style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1)">${n}</div>`).join('');
+                },
+                updatePreview: () => {
+                    const ph = $('#placeholder');
+                    if(ph && !$('#stage .result-box')) {
+                        const txt = $('#inpPrize').value + " " + $('#inpCount').value + "人";
+                        ph.className = 'placeholder ready';
+                        ph.innerHTML = `<div style="font-size:1.2rem; opacity:0.6; margin-bottom:10px">准备抽取</div>${txt}`;
                     }
-                    
-                    // 验证视频是否可以播放
-                    return new Promise((resolve) => {
-                        const timeout = setTimeout(() => {
-                            console.warn('视频加载超时');
-                            resolve();
-                        }, 3000);
-                        
-                        v.onloadeddata = () => {
-                            clearTimeout(timeout);
-                            resolve();
-                        };
-                        
-                        v.onerror = () => {
-                            clearTimeout(timeout);
-                            resolve();
-                        };
-                    });
-                } catch (error) {
-                    console.error('加载视频失败:', error);
-                    this.data.videoLoadStatus[this.data.selectedVideoId] = false;
+                },
+                showResult: (list, prize) => {
+                    const st = $('#stage');
+                    st.innerHTML = ''; 
+                    if (list.length === 1) {
+                         st.innerHTML = `<div class="result-box"><div class="winner-grid-wrapper" style="justify-content:center"><div class="prize-tag">${prize}</div><div class="winner-single">${list[0]}</div></div></div>`;
+                         return;
+                    } 
+                    let layoutClass = 'layout-flex';
+                    let fontSize = '2.5rem';
+                    if (list.length <= 4) fontSize = 'clamp(4rem, 12vw, 8rem)'; 
+                    else if (list.length <= 8) fontSize = 'clamp(3rem, 8vw, 5rem)';
+                    else { layoutClass = 'layout-grid'; fontSize = list.length > 30 ? '2rem' : '2.5rem'; }
+
+                    const html = `
+                        <div class="result-box">
+                            <div class="winner-grid-wrapper">
+                                <div class="prize-tag">${prize} (共${list.length}人)</div>
+                                <div class="layout-engine ${layoutClass}">
+                                    ${list.map((n,i) => `<div class="winner-item" style="font-size:${fontSize}; animation-delay:${i*0.04}s">${n}</div>`).join('')}
+                                </div>
+                            </div>
+                        </div>`;
+                    st.innerHTML = html;
+                    App.ui.renderHistory();
+                },
+                renderHistory: () => {
+                    const h = App.state.history;
+                    const el = $('#listHistory');
+                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:50px">暂无中奖记录</div>'; return; }
+                    el.innerHTML = h.map(i => `<div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;"><div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between"><span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span></div><div style="margin-top:5px; font-size:0.9rem; line-height:1.4; color:#e2e8f0">${i.n}</div></div>`).join('');
+                },
+                toast: (msg) => { const t=$('#toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2000); },
+                openModal: (id) => { $(`#overlay_${id}`).classList.add('open'); if(id==='settings') App.ui.renderSettings(); },
+                openDrawer: (id) => $(`#overlay_${id}`).classList.add('open'),
+                closeAll: () => $$('.overlay').forEach(el => el.classList.remove('open')),
+                
+                applyTheme: (key) => {
+                    const t = App.themes[key]; App.state.theme = key;
+                    const r = document.documentElement.style;
+                    r.setProperty('--accent', t.c); r.setProperty('--accent-glow', `0 0 35px ${t.c}cc`);
+                    r.setProperty('--grad-txt', `linear-gradient(135deg, white 0%, ${t.g2} 60%, ${t.c} 100%)`);
+                    $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 100%)`;
+                    App.data.save(); if($('#gridThemes').innerHTML) App.ui.renderSettings();
+                },
+                renderSettings: async () => {
+                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div>${v.name}</div></div>`).join('');
+                    const dbVids = await DB.getAll();
+                    const all = [{id:'default',name:'默认',src:'load.mp4'}, {id:'v2',name:'备用',src:'load2.mp4'}, ...dbVids];
+                    $('#gridVideos').innerHTML = all.map(v => {
+                        const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
+                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
+                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed"><span class="material-icons" style="font-size:2rem">add_circle</span><div>上传</div></div>`;
+                    $$('.opt-card video').forEach(v => { v.parentElement.parentElement.onmouseenter = () => v.play(); v.parentElement.parentElement.onmouseleave = () => v.pause(); });
                 }
             },
 
-            applyTheme(key) {
-                const t = themes[key]; if(!t) return;
-                this.data.currentTheme = key; localStorage.setItem('theme', key);
-                const root = document.documentElement;
-                for (const [prop, val] of Object.entries(t.colors)) root.style.setProperty(prop, val);
-                this.renderThemes();
-            },
-            renderThemes() {
-                const grid = document.getElementById('themeGrid'); if(!grid) return; grid.innerHTML = '';
-                for(const [key, t] of Object.entries(themes)) {
-                    const d = document.createElement('div'); d.className = `theme-card ${this.data.currentTheme===key?'active':''}`;
-                    d.innerHTML = `<div class="theme-preview" style="background:${t.colors['--accent']}; box-shadow:${t.colors['--accent-glow']}"></div><div style="font-size:0.85rem; color:white;">${t.name}</div>`;
-                    d.onclick = () => { this.applyTheme(key); this.toast('主题已切换'); };
-                    grid.appendChild(d);
-                }
-            },
-            
-            updatePrizePreview() {
-                const prizeName = document.getElementById('prizeInput').value.trim() || '幸运奖';
-                const count = document.getElementById('drawCountInput').value || 1;
-                const ph = document.getElementById('placeholderText');
-                
-                this.data.currentPrize = prizeName;
-                
-                // 根据设置决定是否显示人数
-                const countText = this.data.showCount ? ` (${count}人)` : '';
-                ph.innerText = `${prizeName}${countText}`;
-                ph.classList.add('active-prize');
-            },
-            
-            // 切换显示人数设置
-            toggleShowCount() {
-                this.data.showCount = document.getElementById('showCountSetting').checked;
-                this.saveData();
-                this.updatePrizePreview();
-                this.toast(this.data.showCount ? '已显示人数' : '已隐藏人数');
-            },
-            
-            // 切换是否显示过渡视频
-            toggleTransitionVideo() {
-                this.data.showTransitionVideo = document.getElementById('showTransitionVideo').checked;
-                this.saveData();
-                this.toast(this.data.showTransitionVideo ? '已启用过渡视频' : '已禁用过渡视频');
-            },
-            
-            skipAnimation(e) { 
-                e.stopPropagation(); 
-                document.getElementById('mainVideo').pause(); 
-                this.finishRoll(); 
-            },
-            addHist(list, prizeName) {
-                const t = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-                this.data.history.unshift({t, p: prizeName, n:list.join(', ')});
-                if(this.data.history.length>30) this.data.history.pop();
-                localStorage.setItem('history', JSON.stringify(this.data.history));
-                this.renderHistory();
-            },
-            renderHistory() {
-                const container = document.getElementById('historyList');
-                if(this.data.history.length === 0) { container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;">暂无记录</div>'; return; }
-                container.innerHTML = this.data.history.map(h=>`<div class="history-item"><div style="flex:1"><div class="h-prize">${h.p || '幸运抽奖'}</div><div class="h-name">${h.n}</div></div><span class="h-time">${h.t}</span></div>`).join('');
-            },
-            clearHistory() { if(confirm('清空所有历史记录?')) { this.data.history = []; localStorage.setItem('history', JSON.stringify([])); this.renderHistory(); } },
-            toast(m) { const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+            video: {
+                preload: async () => {},
+                play: () => new Promise(resolve => {
+                    const v = $('#mainVideo'); const vl = $('#videoLayer');
+                    const all = [{id:'default',src:'load.mp4'}, {id:'v2',src:'load2.mp4'}, ...App.video.userVids || []];
+                    const target = all.find(x=>x.id===App.state.vidId) || all[0];
+                    const src = target.blob ? URL.createObjectURL(target.blob) : target.src;
+                    v.src = src; v.muted = false; v.currentTime = 0; vl.classList.add('active');
+                    const end = () => { vl.classList.remove('active'); v.pause(); resolve(); };
+                    v.onended = end; v.onerror = end; v.play().catch(end);
+                }),
+                skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
+                upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.loadList(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
+                loadList: async () => { App.video.userVids = await DB.getAll(); },
+                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换'); },
+                del: async (id) => { await DB.del(id); await App.video.loadList(); App.state.vidId='default'; App.ui.renderSettings(); }
+            }
         };
 
-        // 定义CSS动画
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes twinkle {
-                0%, 100% { opacity: 0.3; }
-                50% { opacity: 1; }
-            }
-            
-            @keyframes twinkle-fast {
-                0%, 100% { opacity: 0.2; }
-                25%, 75% { opacity: 0.8; }
-                50% { opacity: 1; }
-            }
-            
-            @keyframes shoot {
-                0% {
-                    transform: translate(-100px, -100px) rotate(45deg);
-                    opacity: 0;
-                }
-                10% {
-                    opacity: 1;
-                }
-                90% {
-                    opacity: 1;
-                }
-                100% {
-                    transform: translate(calc(100vw + 100px), calc(100vh + 100px)) rotate(45deg);
-                    opacity: 0;
-                }
-            }
-            
-            /* 流星尾巴样式 */
-            .shooting-star::before {
-                width: var(--tail-length, 60px);
-            }
-            
-            .shooting-star::after {
-                width: calc(var(--tail-length, 60px) * 1.5);
-            }
-        `;
-        document.head.appendChild(style);
-
-        window.onload = () => app.init();
+        window.onload = async () => { await App.init(); await App.video.loadList(); };
     </script>
 </body>
 </html>
