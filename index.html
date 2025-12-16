@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Lucky Galaxy 1.4</title>
+    <title>✨ Lucky Galaxy 1.5</title>
     <link rel="icon" href="favourite.ico" type="image/x-icon">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
@@ -65,36 +65,18 @@
         @keyframes popIn { from { transform: scale(0.9) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
         @keyframes itemPop { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-        /* --- 底部 UI 容器修复 --- */
         .bottom-ui-container {
-            position: relative;
-            z-index: 20;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* 适配苹果安全区域，把 padding 加在最外层容器底部 */
+            position: relative; z-index: 20; width: 100%; display: flex; flex-direction: column; align-items: center;
             padding-bottom: calc(10px + env(safe-area-inset-bottom));
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 100%);
-            pointer-events: none; /* 让渐变背景不阻挡点击，子元素重新开启 */
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 100%); pointer-events: none;
         }
 
-        .dock { 
-            padding: 0 15px 10px; /* 减少底部 padding，交给外部容器 */
-            display: flex; 
-            justify-content: center; 
-            width: 100%;
-            pointer-events: auto;
-        }
+        .dock { padding: 0 15px 10px; display: flex; justify-content: center; width: 100%; pointer-events: auto; }
 
         .dock-bar { 
-            background: rgba(15, 23, 42, 0.45); /* 稍微加深背景 */
-            backdrop-filter: blur(12px); 
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            border-radius: 30px; padding: 12px 20px; 
-            display: flex; flex-direction: column; gap: 12px; align-items: center;
+            background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border-radius: 30px; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px; align-items: center;
             width: 100%; max-width: 600px;
         }
         
@@ -102,39 +84,20 @@
         .btn-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
         .btn-circle:hover { background: var(--accent); color: #000; }
 
-        input#inpPrize { 
-            flex: 1; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3); 
-            color: white; font-weight: 700; font-size: 1.1rem; padding: 5px; text-align: center; 
-            font-family: inherit; border-radius: 0;
-        }
+        input#inpPrize { flex: 1; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3); color: white; font-weight: 700; font-size: 1.1rem; padding: 5px; text-align: center; font-family: inherit; border-radius: 0; }
         input#inpPrize:focus { border-color: var(--accent); }
 
         .dock-row-main { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; }
         
-        .stepper-group { 
-            display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; 
-            border: 1px solid var(--glass-border); padding: 3px; gap: 2px;
-            flex: 0 0 auto;
-        }
-        .stepper-btn { 
-            width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; 
-            color: rgba(255,255,255,0.9); font-size: 1.2rem; line-height: 1;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
-        }
+        .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; border: 1px solid var(--glass-border); padding: 3px; gap: 2px; flex: 0 0 auto; }
+        .stepper-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: rgba(255,255,255,0.9); font-size: 1.2rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
         .stepper-btn:hover { background: rgba(255,255,255,0.2); color: white; }
         .stepper-btn:active { background: var(--accent); color: #000; }
         
-        input#inpCount { 
-            width: 36px; background: transparent; border: none; color: white; 
-            text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0;
-        }
+        input#inpCount { width: 36px; background: transparent; border: none; color: white; text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0; }
 
         .quick-chips { display: flex; gap: 6px; flex: 1; justify-content: center; } 
-        .chip { 
-            padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); 
-            border-radius: 15px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #e2e8f0; transition: 0.2s;
-            min-width: 32px; text-align: center;
-        }
+        .chip { padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-radius: 15px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #e2e8f0; transition: 0.2s; min-width: 32px; text-align: center; }
         .chip:hover { background: rgba(255,255,255,0.2); color: white; }
         .chip:active { background: var(--accent); color: #000; border-color: var(--accent); }
 
@@ -146,15 +109,7 @@
         .btn-start:hover { transform: translateY(-2px); box-shadow: 0 0 20px var(--accent-glow); background: white; }
         .btn-start:active { transform: scale(0.95); }
 
-        .copyright-bar {
-            /* 移除 fixed，改为 flex 流式布局，由 bottom-ui-container 控制底部距离 */
-            position: static; 
-            width: 100%;
-            text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4);
-            font-weight: 500; letter-spacing: 1px;
-            margin-top: 5px;
-            pointer-events: auto;
-        }
+        .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); font-weight: 500; letter-spacing: 1px; margin-top: 5px; pointer-events: auto; }
 
         .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
         .overlay.open { opacity: 1; pointer-events: auto; }
@@ -178,15 +133,49 @@
 
         @media(max-width: 768px) {
             .winner-single { font-size: 4rem; }
-            .dock-bar { padding: 15px; }
+            .dock-bar { padding: 20px 15px; }
             .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
-            .dock-row-main { display: grid; grid-template-columns: 1fr auto; gap: 12px 10px; }
             
-            /* 手机端按钮布局优化 */
-            .stepper-group { grid-column: 1 / 2; grid-row: 1; margin: 0; justify-self: start; }
-            .btn-start { grid-column: 2 / 3; grid-row: 1 / 3; height: auto; width: 100%; justify-content: center; }
-            .quick-chips { grid-column: 1 / 2; grid-row: 2; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-            .chip { min-width: 0; }
+            /* 手机端全新布局：从上到下 - 设置/数量 -> 开始大按钮 */
+            .dock-row-main {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                grid-template-rows: auto auto; /* 两行：上行选项，下行按钮 */
+                gap: 15px;
+            }
+            
+            /* 左上：数量加减 */
+            .stepper-group {
+                grid-row: 1;
+                grid-column: 1;
+                margin-right: 5px;
+            }
+
+            /* 右上：快捷选项（Chips）- 均匀分布 */
+            .quick-chips {
+                grid-row: 1;
+                grid-column: 2;
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .chip {
+                flex: 1;
+                padding: 8px 0; /* 增加点击高度 */
+                min-width: 0;
+            }
+
+            /* 下方：全宽、巨大的START按钮 */
+            .btn-start {
+                grid-row: 2;
+                grid-column: 1 / -1; /* 跨越所有列 */
+                width: 100%;
+                height: 56px; /* 更高 */
+                border-radius: 28px;
+                font-size: 1.3rem; /* 更大字体 */
+                justify-content: center; /* 文字居中 */
+                margin-top: 5px;
+            }
         }
     </style>
 </head>
@@ -220,7 +209,6 @@
         <div id="placeholder" class="placeholder">WAITING</div>
     </div>
 
-    <!-- 底部 UI 容器：包含控制台和版权信息 -->
     <div class="bottom-ui-container">
         <div class="dock">
             <div class="dock-bar">
@@ -364,7 +352,6 @@
                 App.ui.refreshInfo();
                 App.ui.renderHistory();
                 App.ui.updatePreview();
-                // Start downloading videos immediately
                 App.video.preload();
             },
 
@@ -487,7 +474,6 @@
                     $('#txtPool').value = s.pool.join('\n');
 
                     if($('#checkVideo').checked) { 
-                        // Try to play video, if not ready, logic proceeds immediately
                         await App.video.play(); 
                     }
                     App.ui.showResult(winners, prize);
@@ -612,61 +598,28 @@
 
                 preload: async () => {
                     App.video.userVids = await DB.getAll();
-                    // List all videos that need preloading (Default + DB)
-                    const vids = [
-                        {id:'default', src:'load.mp4'}, 
-                        {id:'v2', src:'load2.mp4'},
-                        // User DB videos are already blobs, no fetch needed usually, but good to index
-                    ];
-
-                    // Fetch and cache web assets
+                    const vids = [{id:'default', src:'load.mp4'}, {id:'v2', src:'load2.mp4'}];
                     vids.forEach(v => {
-                        fetch(v.src)
-                            .then(r => r.blob())
-                            .then(blob => {
-                                App.video.videoCache[v.id] = URL.createObjectURL(blob);
-                                console.log(`[Video] ${v.id} preloaded.`);
-                            })
-                            .catch(e => console.log(`[Video] Failed to preload ${v.id}`, e));
+                        fetch(v.src).then(r => r.blob()).then(blob => {
+                            App.video.videoCache[v.id] = URL.createObjectURL(blob);
+                            console.log(`[Video] ${v.id} preloaded.`);
+                        }).catch(e => console.log(`[Video] Failed to preload ${v.id}`, e));
                     });
                 },
 
                 play: () => new Promise(resolve => {
                     const currentId = App.state.vidId;
                     let src = null;
-
-                    // 1. Check User Uploads (IndexedDB)
                     const userVid = App.video.userVids.find(x => x.id === currentId);
-                    if (userVid && userVid.blob) {
-                        src = URL.createObjectURL(userVid.blob);
-                    } 
-                    // 2. Check Cache for default videos
-                    else if (App.video.videoCache[currentId]) {
-                        src = App.video.videoCache[currentId];
-                    }
+                    if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
+                    else if (App.video.videoCache[currentId]) { src = App.video.videoCache[currentId]; }
 
-                    // 3. Logic: If no source ready, SKIP animation
-                    if (!src) {
-                        App.ui.toast("视频未就绪，跳过动画");
-                        return resolve(); // Resolve immediately to show results
-                    }
+                    if (!src) { App.ui.toast("视频未就绪，跳过动画"); return resolve(); }
 
-                    // 4. Play Video
-                    const v = $('#mainVideo'); 
-                    const vl = $('#videoLayer');
-                    v.src = src; 
-                    v.muted = false; 
-                    v.currentTime = 0; 
-                    vl.classList.add('active');
-                    
+                    const v = $('#mainVideo'); const vl = $('#videoLayer');
+                    v.src = src; v.muted = false; v.currentTime = 0; vl.classList.add('active');
                     const end = () => { vl.classList.remove('active'); v.pause(); resolve(); };
-                    v.onended = end; v.onerror = end; 
-                    
-                    // Handle play promise rejection (browser policy etc)
-                    v.play().catch(e => {
-                        console.error(e);
-                        end();
-                    });
+                    v.onended = end; v.onerror = end; v.play().catch(end);
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
                 upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.preload(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
