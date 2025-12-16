@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>✨ Lucky Galaxy 1.3</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>✨ Lucky Galaxy 1.4</title>
     <link rel="icon" href="favourite.ico" type="image/x-icon">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
@@ -33,13 +33,14 @@
         .video-wrapper { width: 100%; height: 100%; position: relative; }
         video#mainVideo { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
         .skip-btn {
-            position: absolute; top: 40px; right: 40px; padding: 10px 24px;
+            position: absolute; top: 60px; right: 40px; padding: 10px 24px;
             background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3);
             color: white; border-radius: 30px; cursor: pointer; z-index: 10010;
             display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1rem;
+            backdrop-filter: blur(5px);
         }
 
-        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); }
+        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); padding-top: calc(20px + env(safe-area-inset-top)); }
         .logo { font-size: 1.5rem; font-weight: 900; display: flex; gap: 12px; align-items: center; }
         .logo-dot { width: 20px; height: 20px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); }
         .nav-btn { padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid var(--glass-border); cursor: pointer; display: flex; gap: 8px; align-items: center; font-weight: 600; }
@@ -64,14 +65,34 @@
         @keyframes popIn { from { transform: scale(0.9) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
         @keyframes itemPop { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-        .dock { position: relative; z-index: 20; padding: 0 15px 30px; display: flex; justify-content: center; }
+        /* --- 底部 UI 容器修复 --- */
+        .bottom-ui-container {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 适配苹果安全区域，把 padding 加在最外层容器底部 */
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 100%);
+            pointer-events: none; /* 让渐变背景不阻挡点击，子元素重新开启 */
+        }
+
+        .dock { 
+            padding: 0 15px 10px; /* 减少底部 padding，交给外部容器 */
+            display: flex; 
+            justify-content: center; 
+            width: 100%;
+            pointer-events: auto;
+        }
+
         .dock-bar { 
-            background: rgba(15, 23, 42, 0.15); 
-            backdrop-filter: blur(8px); 
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.45); /* 稍微加深背景 */
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.15);
             box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            
             border-radius: 30px; padding: 12px 20px; 
             display: flex; flex-direction: column; gap: 12px; align-items: center;
             width: 100%; max-width: 600px;
@@ -126,15 +147,18 @@
         .btn-start:active { transform: scale(0.95); }
 
         .copyright-bar {
-            position: fixed; bottom: 5px; left: 0; width: 100%;
-            text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6);
-            z-index: 90; pointer-events: none; font-weight: 500; letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom);
+            /* 移除 fixed，改为 flex 流式布局，由 bottom-ui-container 控制底部距离 */
+            position: static; 
+            width: 100%;
+            text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4);
+            font-weight: 500; letter-spacing: 1px;
+            margin-top: 5px;
+            pointer-events: auto;
         }
 
         .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
         .overlay.open { opacity: 1; pointer-events: auto; }
-        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; box-shadow: -20px 0 50px rgba(0,0,0,0.8); }
+        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; box-shadow: -20px 0 50px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom); }
         .overlay.open .drawer { transform: translateX(0); }
         .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 20px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
         .overlay.open .modal { transform: scale(1); }
@@ -154,12 +178,15 @@
 
         @media(max-width: 768px) {
             .winner-single { font-size: 4rem; }
-            .dock { padding-bottom: 20px; }
+            .dock-bar { padding: 15px; }
             .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
-            .dock-row-main { flex-wrap: wrap; justify-content: center; gap: 15px; }
-            .quick-chips { order: 3; width: 100%; justify-content: space-between; } 
-            .stepper-group { margin-right: auto; }
-            .btn-start { margin-left: auto; width: auto; flex-grow: 1; justify-content: center; }
+            .dock-row-main { display: grid; grid-template-columns: 1fr auto; gap: 12px 10px; }
+            
+            /* 手机端按钮布局优化 */
+            .stepper-group { grid-column: 1 / 2; grid-row: 1; margin: 0; justify-self: start; }
+            .btn-start { grid-column: 2 / 3; grid-row: 1 / 3; height: auto; width: 100%; justify-content: center; }
+            .quick-chips { grid-column: 1 / 2; grid-row: 2; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+            .chip { min-width: 0; }
         }
     </style>
 </head>
@@ -193,42 +220,45 @@
         <div id="placeholder" class="placeholder">WAITING</div>
     </div>
 
-    <div class="dock">
-        <div class="dock-bar">
-            <div class="dock-row-top">
-                <button class="btn-circle" onclick="App.logic.undo()" title="撤销">
-                    <span class="material-icons" style="font-size:1.2rem">undo</span>
-                </button>
-                <input type="text" id="inpPrize" value="幸运之星" oninput="App.ui.updatePreview()">
-                <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem; color:#94a3b8; cursor:pointer; flex-shrink:0">
-                    <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent)"> 可重复
-                </label>
-            </div>
-
-            <div class="dock-row-main">
-                <div class="stepper-group">
-                    <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
-                    <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.updatePreview()">
-                    <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
-                </div>
-                
-                <div class="quick-chips">
-                    <button class="chip" onclick="App.logic.setCount(3)">3</button>
-                    <button class="chip" onclick="App.logic.setCount(5)">5</button>
-                    <button class="chip" onclick="App.logic.setCount(10)">10</button>
-                    <button class="chip" onclick="App.logic.setCount('all')">All</button>
+    <!-- 底部 UI 容器：包含控制台和版权信息 -->
+    <div class="bottom-ui-container">
+        <div class="dock">
+            <div class="dock-bar">
+                <div class="dock-row-top">
+                    <button class="btn-circle" onclick="App.logic.undo()" title="撤销">
+                        <span class="material-icons" style="font-size:1.2rem">undo</span>
+                    </button>
+                    <input type="text" id="inpPrize" value="幸运之星" oninput="App.ui.updatePreview()">
+                    <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem; color:#94a3b8; cursor:pointer; flex-shrink:0">
+                        <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent)"> 可重复
+                    </label>
                 </div>
 
-                <button class="btn-start" onclick="App.logic.start()">
-                    <span class="material-icons" style="font-size:1.2rem">rocket_launch</span>
-                    Start
-                </button>
+                <div class="dock-row-main">
+                    <div class="stepper-group">
+                        <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
+                        <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.updatePreview()">
+                        <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
+                    </div>
+                    
+                    <div class="quick-chips">
+                        <button class="chip" onclick="App.logic.setCount(3)">3</button>
+                        <button class="chip" onclick="App.logic.setCount(5)">5</button>
+                        <button class="chip" onclick="App.logic.setCount(10)">10</button>
+                        <button class="chip" onclick="App.logic.setCount('all')">All</button>
+                    </div>
+
+                    <button class="btn-start" onclick="App.logic.start()">
+                        <span class="material-icons" style="font-size:1.2rem">rocket_launch</span>
+                        <span style="margin-left:2px">Start</span>
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="copyright-bar">
-        Copyright © 2025 QwejayHuang. All rights reserved.
+        <div class="copyright-bar">
+            Copyright © 2025 QwejayHuang. All rights reserved.
+        </div>
     </div>
 
     <div class="overlay" id="overlay_list" onclick="if(event.target===this) App.ui.closeAll()">
@@ -264,7 +294,8 @@
             <div class="d-content">
                 <h3>主题颜色</h3>
                 <div class="grid-options" id="gridThemes" style="margin:15px 0 30px"></div>
-                <h3 style="display:flex; justify-content:space-between">过场动画（默认为原神动画，版权归其公司所有） <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:5px"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:auto"> 开启</label></h3>
+                <h3 style="display:flex; justify-content:space-between">过场动画 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:5px"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:auto"> 开启</label></h3>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px">视频会在后台自动下载。如果未下载完成，首次抽取将自动跳过动画。</div>
                 <div class="grid-options" id="gridVideos" style="margin-top:15px"></div>
                 <input type="file" id="fileVid" hidden accept="video/mp4" onchange="App.video.upload(this)">
             </div>
@@ -333,6 +364,7 @@
                 App.ui.refreshInfo();
                 App.ui.renderHistory();
                 App.ui.updatePreview();
+                // Start downloading videos immediately
                 App.video.preload();
             },
 
@@ -454,7 +486,10 @@
                     App.ui.refreshInfo();
                     $('#txtPool').value = s.pool.join('\n');
 
-                    if($('#checkVideo').checked) { await App.video.play(); }
+                    if($('#checkVideo').checked) { 
+                        // Try to play video, if not ready, logic proceeds immediately
+                        await App.video.play(); 
+                    }
                     App.ui.showResult(winners, prize);
                 },
                 undo: () => {
@@ -572,25 +607,76 @@
             },
 
             video: {
-                preload: async () => {},
+                videoCache: {},
+                userVids: [],
+
+                preload: async () => {
+                    App.video.userVids = await DB.getAll();
+                    // List all videos that need preloading (Default + DB)
+                    const vids = [
+                        {id:'default', src:'load.mp4'}, 
+                        {id:'v2', src:'load2.mp4'},
+                        // User DB videos are already blobs, no fetch needed usually, but good to index
+                    ];
+
+                    // Fetch and cache web assets
+                    vids.forEach(v => {
+                        fetch(v.src)
+                            .then(r => r.blob())
+                            .then(blob => {
+                                App.video.videoCache[v.id] = URL.createObjectURL(blob);
+                                console.log(`[Video] ${v.id} preloaded.`);
+                            })
+                            .catch(e => console.log(`[Video] Failed to preload ${v.id}`, e));
+                    });
+                },
+
                 play: () => new Promise(resolve => {
-                    const v = $('#mainVideo'); const vl = $('#videoLayer');
-                    const all = [{id:'default',src:'load.mp4'}, {id:'v2',src:'load2.mp4'}, ...App.video.userVids || []];
-                    const target = all.find(x=>x.id===App.state.vidId) || all[0];
-                    const src = target.blob ? URL.createObjectURL(target.blob) : target.src;
-                    v.src = src; v.muted = false; v.currentTime = 0; vl.classList.add('active');
+                    const currentId = App.state.vidId;
+                    let src = null;
+
+                    // 1. Check User Uploads (IndexedDB)
+                    const userVid = App.video.userVids.find(x => x.id === currentId);
+                    if (userVid && userVid.blob) {
+                        src = URL.createObjectURL(userVid.blob);
+                    } 
+                    // 2. Check Cache for default videos
+                    else if (App.video.videoCache[currentId]) {
+                        src = App.video.videoCache[currentId];
+                    }
+
+                    // 3. Logic: If no source ready, SKIP animation
+                    if (!src) {
+                        App.ui.toast("视频未就绪，跳过动画");
+                        return resolve(); // Resolve immediately to show results
+                    }
+
+                    // 4. Play Video
+                    const v = $('#mainVideo'); 
+                    const vl = $('#videoLayer');
+                    v.src = src; 
+                    v.muted = false; 
+                    v.currentTime = 0; 
+                    vl.classList.add('active');
+                    
                     const end = () => { vl.classList.remove('active'); v.pause(); resolve(); };
-                    v.onended = end; v.onerror = end; v.play().catch(end);
+                    v.onended = end; v.onerror = end; 
+                    
+                    // Handle play promise rejection (browser policy etc)
+                    v.play().catch(e => {
+                        console.error(e);
+                        end();
+                    });
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
-                upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.loadList(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
+                upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.preload(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
                 loadList: async () => { App.video.userVids = await DB.getAll(); },
                 select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换'); },
-                del: async (id) => { await DB.del(id); await App.video.loadList(); App.state.vidId='default'; App.ui.renderSettings(); }
+                del: async (id) => { await DB.del(id); await App.video.preload(); App.state.vidId='default'; App.ui.renderSettings(); }
             }
         };
 
-        window.onload = async () => { await App.init(); await App.video.loadList(); };
+        window.onload = async () => { await App.init(); };
     </script>
 </body>
 </html>
