@@ -3,18 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Lucky Galaxy 1.5</title>
+    <title>✨ Lucky Galaxy 1.4</title>
     <link rel="icon" href="favourite.ico" type="image/x-icon">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,700&family=Rajdhani:wght@500;700&display=swap');
         @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
 
         :root {
             --bg-deep: #0f172a; 
             --accent: #2dd4bf; 
-            --accent-glow: 0 0 35px rgba(45, 212, 191, 0.8);
+            --accent-glow: 0 0 35px rgba(45, 212, 191, 0.6);
             --grad-txt: linear-gradient(135deg, #ffffff 0%, #ccfbf1 50%, #99f6e4 100%);
-            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-bg: rgba(20, 30, 48, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --dock-radius: 28px;
+            --font-main: 'Exo 2', sans-serif;
+            --font-num: 'Rajdhani', sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
@@ -22,160 +26,204 @@
         video::-webkit-media-controls { display: none !important; }
 
         body {
-            font-family: 'Inter', sans-serif; background-color: #000; color: #f8fafc;
+            font-family: var(--font-main); background-color: #000; color: #f8fafc;
             height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative;
         }
 
-        #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #1e293b 0%, #000000 100%); }
+        /* 真实感星空背景 */
+        #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #0f172a 0%, #000000 120%); }
 
-        #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; }
-        #videoLayer.active { display: flex; animation: fadeIn 0.3s forwards; pointer-events: auto; }
+        #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; opacity: 0; transition: opacity 0.3s; }
+        #videoLayer.active { display: flex; opacity: 1; pointer-events: auto; }
         .video-wrapper { width: 100%; height: 100%; position: relative; }
         video#mainVideo { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        
+        /* 玻璃拟态跳过按钮 */
         .skip-btn {
             position: absolute; top: 60px; right: 40px; padding: 10px 24px;
-            background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3);
-            color: white; border-radius: 30px; cursor: pointer; z-index: 10010;
-            display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1rem;
-            backdrop-filter: blur(5px);
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: rgba(255,255,255,0.9); border-radius: 30px; cursor: pointer; z-index: 10010;
+            display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 0.95rem; font-family: var(--font-main);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: 0.3s; letter-spacing: 0.5px;
         }
+        .skip-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); color: white; border-color: rgba(255,255,255,0.4); }
 
-        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); padding-top: calc(20px + env(safe-area-inset-top)); }
-        .logo { font-size: 1.5rem; font-weight: 900; display: flex; gap: 12px; align-items: center; }
-        .logo-dot { width: 20px; height: 20px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); }
-        .nav-btn { padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid var(--glass-border); cursor: pointer; display: flex; gap: 8px; align-items: center; font-weight: 600; }
-        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; padding-top: calc(20px + env(safe-area-inset-top)); }
+        .logo { font-size: 1.6rem; font-weight: 800; display: flex; gap: 12px; align-items: center; letter-spacing: 1px; opacity: 0.95; font-family: var(--font-num); text-transform: uppercase; }
+        .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); position: relative; }
+        .logo-dot::after { content:''; position: absolute; inset:-4px; border:1px solid var(--accent); border-radius: 50%; opacity: 0.5; animation: ping 2s infinite; }
 
-        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; }
-        .placeholder { font-size: 5rem; font-weight: 900; color: rgba(255,255,255,0.1); letter-spacing: 10px; text-align: center; }
-        .placeholder.ready { color: var(--accent); opacity: 1; text-shadow: var(--accent-glow); animation: pulse 1.5s infinite; font-size: 4rem; letter-spacing: 2px; }
+        /* 顶部按钮 */
+        .nav-btn { 
+            padding: 8px 14px; border-radius: 14px; 
+            background: var(--glass-bg); color: #cbd5e1; border: 1px solid var(--glass-border); 
+            cursor: pointer; display: flex; gap: 6px; align-items: center; font-weight: 600; font-family: var(--font-num); font-size: 1rem;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            transition: 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.4); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .nav-btn span.material-icons { font-size: 1.2rem; }
 
-        .result-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1600px; height: 100%; max-height: 85vh; animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .prize-tag { font-size: 2.8rem; font-weight: 900; margin-bottom: 30px; text-align: center; background: linear-gradient(to bottom, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: var(--accent-glow); flex-shrink: 0; letter-spacing: 2px; }
+        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; perspective: 1000px; }
+        .placeholder { font-family: var(--font-num); font-size: 4rem; font-weight: 700; color: rgba(255,255,255,0.05); letter-spacing: 10px; text-align: center; text-transform: uppercase; }
+        .placeholder.ready { color: var(--accent); opacity: 1; text-shadow: var(--accent-glow); animation: pulse 2s infinite; font-size: 3.5rem; letter-spacing: 4px; }
+
+        /* 震撼特效 */
+        .shock-container {
+            position: fixed; inset: 0; z-index: 5000;
+            background: radial-gradient(circle, rgba(0,0,0,0.6) 0%, #000 100%);
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(5px); flex-direction: column;
+            pointer-events: none; overflow: hidden;
+        }
+        .shock-text {
+            font-family: var(--font-num); font-size: 10rem; font-weight: 900;
+            color: #fff; text-shadow: 0 0 60px var(--accent-glow);
+            white-space: nowrap; animation: textFlicker 0.06s infinite alternate;
+            background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+        .shock-scanline {
+            position: absolute; left: 0; width: 100%; height: 2px;
+            background: rgba(255,255,255,0.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            animation: scan 0.8s linear infinite; top: -10px; opacity: 0.3;
+        }
+        @keyframes textFlicker { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.85; transform: scale(1.02); } }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+
+        .result-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1600px; height: 100%; max-height: 85vh; animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        
+        /* --- 奖项标题样式修正：移除边框背景，改为浮空发光文字 --- */
+        .prize-tag { 
+            font-family: var(--font-num); 
+            font-size: 2.8rem; /* 加大 */
+            font-weight: 800; 
+            margin-bottom: 30px; 
+            text-align: center; 
+            color: var(--accent); /* 强调色 */
+            text-shadow: 0 0 35px var(--accent-glow), 0 0 10px rgba(255,255,255,0.4);
+            letter-spacing: 5px; 
+            text-transform: uppercase;
+            /* 移除所有边框和背景 */
+            padding: 0; 
+            border-radius: 0; 
+            background: none; 
+            backdrop-filter: none; 
+            border: none; 
+            opacity: 0.9;
+            animation: floatText 3s ease-in-out infinite;
+        }
+        @keyframes floatText { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
+        /* ---------------------------------------------------- */
         
         .winner-grid-wrapper { width: 100%; overflow-y: auto; padding: 20px; mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
         .layout-engine { width: 100%; margin: auto; }
         .layout-flex { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; }
         .layout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; justify-content: center; }
 
-        .winner-item { font-weight: 900; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px var(--accent-glow); text-align: center; animation: itemPop 0.5s backwards; transition: transform 0.3s; white-space: nowrap; display: flex; align-items: center; justify-content: center; padding: 10px; min-height: 80px; }
+        .winner-item { font-family: var(--font-main); font-weight: 800; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px var(--accent-glow); text-align: center; animation: itemPop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: transform 0.3s; white-space: nowrap; display: flex; align-items: center; justify-content: center; padding: 10px; min-height: 80px; letter-spacing: 0.5px; }
         .winner-item:hover { transform: scale(1.15); filter: brightness(1.3); z-index: 10; }
-        .winner-single { font-size: clamp(6rem, 15vw, 12rem); text-align: center; margin: auto; line-height: 1.1; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 80px var(--accent-glow); }
+        .winner-single { font-family: var(--font-main); font-size: clamp(5rem, 14vw, 10rem); font-weight: 800; text-align: center; margin: auto; line-height: 1.1; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 80px var(--accent-glow); filter: drop-shadow(0 0 30px rgba(45, 212, 191, 0.3)); letter-spacing: -2px; }
 
-        @keyframes popIn { from { transform: scale(0.9) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-        @keyframes itemPop { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.9) translateY(40px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        @keyframes itemPop { from { transform: translateY(40px) scale(0.8); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes pulse { 0% { opacity: 0.7; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 0.7; transform: scale(0.98); } }
+        @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
 
         .bottom-ui-container {
             position: relative; z-index: 20; width: 100%; display: flex; flex-direction: column; align-items: center;
-            padding-bottom: calc(10px + env(safe-area-inset-bottom));
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 100%); pointer-events: none;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom)); pointer-events: none;
         }
 
-        .dock { padding: 0 15px 10px; display: flex; justify-content: center; width: 100%; pointer-events: auto; }
+        .dock { padding: 0 20px; display: flex; justify-content: center; width: 100%; pointer-events: auto; }
 
         .dock-bar { 
-            background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            border-radius: 30px; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px; align-items: center;
-            width: 100%; max-width: 600px;
+            background: rgba(15, 23, 42, 0.65); 
+            backdrop-filter: blur(25px) saturate(180%); -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            border-radius: var(--dock-radius); padding: 16px 24px; 
+            display: flex; flex-direction: column; gap: 16px; align-items: center;
+            width: 100%; max-width: 680px; transition: transform 0.3s;
         }
         
-        .dock-row-top { display: flex; width: 100%; gap: 10px; align-items: center; }
-        .btn-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
-        .btn-circle:hover { background: var(--accent); color: #000; }
-
-        input#inpPrize { flex: 1; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3); color: white; font-weight: 700; font-size: 1.1rem; padding: 5px; text-align: center; font-family: inherit; border-radius: 0; }
-        input#inpPrize:focus { border-color: var(--accent); }
-
-        .dock-row-main { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; }
+        .dock-row-top { display: flex; width: 100%; gap: 12px; align-items: center; justify-content: space-between; }
         
-        .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; border: 1px solid var(--glass-border); padding: 3px; gap: 2px; flex: 0 0 auto; }
-        .stepper-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: rgba(255,255,255,0.9); font-size: 1.2rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .input-wrapper {
+            flex: 1; display: flex; align-items: center; background: rgba(0,0,0,0.2); 
+            border-radius: 12px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s;
+        }
+        .input-wrapper:focus-within { background: rgba(0,0,0,0.4); border-color: var(--accent); box-shadow: 0 0 15px rgba(45, 212, 191, 0.1); }
+        
+        input#inpPrize { flex: 1; background: transparent; border: none; color: white; font-weight: 600; font-size: 1rem; padding: 12px 5px; text-align: center; width: 100%; font-family: var(--font-main); }
+        
+        .c-btn { background: transparent; color: rgba(255,255,255,0.6); border: none; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s; display: flex; }
+        .c-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        .dock-row-main { display: flex; width: 100%; gap: 16px; align-items: center; justify-content: space-between; }
+        
+        .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.06); border-radius: 14px; padding: 4px; gap: 4px; flex-shrink: 0; }
+        .stepper-btn { width: 34px; height: 34px; border-radius: 10px; border: none; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.9); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-family: var(--font-num); }
         .stepper-btn:hover { background: rgba(255,255,255,0.2); color: white; }
         .stepper-btn:active { background: var(--accent); color: #000; }
+        input#inpCount { width: 44px; background: transparent; border: none; color: white; text-align: center; font-weight: 700; font-size: 1.2rem; padding: 0; font-family: var(--font-num); }
         
-        input#inpCount { width: 36px; background: transparent; border: none; color: white; text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0; }
-
-        .quick-chips { display: flex; gap: 6px; flex: 1; justify-content: center; } 
-        .chip { padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-radius: 15px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #e2e8f0; transition: 0.2s; min-width: 32px; text-align: center; }
-        .chip:hover { background: rgba(255,255,255,0.2); color: white; }
-        .chip:active { background: var(--accent); color: #000; border-color: var(--accent); }
+        .quick-chips { display: flex; gap: 8px; flex: 1; justify-content: center; } 
+        .chip { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 700; cursor: pointer; color: #cbd5e1; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); font-family: var(--font-num); }
+        .chip:hover { background: rgba(255,255,255,0.15); color: white; transform: translateY(-2px); }
+        .chip:active { transform: scale(0.9); }
+        .chip.active-chip { background: var(--accent); color: #000; box-shadow: 0 0 10px var(--accent-glow); }
 
         .btn-start {
-            background: var(--accent); color: #000; border: none; padding: 0 24px; height: 44px; border-radius: 22px;
-            font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: var(--accent-glow);
-            display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: 0.2s;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%); 
+            color: white; border: none; padding: 0 32px; height: 50px; border-radius: 25px;
+            font-size: 1.1rem; font-weight: 800; cursor: pointer; font-family: var(--font-main); text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 10px 20px -5px rgba(45, 212, 191, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+            display: flex; align-items: center; gap: 8px; flex-shrink: 0; transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
         }
-        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 0 20px var(--accent-glow); background: white; }
-        .btn-start:active { transform: scale(0.95); }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 15px 30px -5px rgba(45, 212, 191, 0.5), inset 0 1px 0 rgba(255,255,255,0.4); filter: brightness(1.1); }
+        .btn-start:active { transform: scale(0.96); }
 
-        .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); font-weight: 500; letter-spacing: 1px; margin-top: 5px; pointer-events: auto; }
+        .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.3); font-weight: 500; margin-top: 10px; pointer-events: auto; letter-spacing: 1px; text-transform: uppercase; }
 
-        .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
+        .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
         .overlay.open { opacity: 1; pointer-events: auto; }
-        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; box-shadow: -20px 0 50px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom); }
+        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: -20px 0 50px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom); }
         .overlay.open .drawer { transform: translateX(0); }
-        .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 20px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 28px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.6); }
         .overlay.open .modal { transform: scale(1); }
-        .d-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.2rem; background: rgba(0,0,0,0.3); }
-        .d-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
-        textarea.full-input { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 15px; color: white; resize: none; border-radius: 10px; font-size: 1rem; line-height: 1.6; }
-        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) scale(0.9); background: var(--accent); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 20000; }
-        #toast.show { transform: translateX(-50%) scale(1); opacity: 1; }
+        .d-header { padding: 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.25rem; background: rgba(0,0,0,0.2); font-family: var(--font-num); letter-spacing: 0.5px; }
+        .d-content { flex: 1; padding: 28px; overflow-y: auto; display: flex; flex-direction: column; }
+        textarea.full-input { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 15px; color: white; resize: none; border-radius: 12px; font-size: 1rem; line-height: 1.6; transition: 0.2s; font-family: var(--font-main); }
+        textarea.full-input:focus { border-color: var(--accent); background: rgba(0,0,0,0.5); }
+        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateZ(0) scale(0.9); background: rgba(255,255,255,0.95); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); z-index: 20000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-family: var(--font-main); }
+        #toast.show { transform: translateX(-50%) translateZ(0) scale(1); opacity: 1; }
         
         .grid-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
-        .opt-card { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
-        .opt-card.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.05); }
-        .vid-thumb { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; position: relative; }
-        .vid-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; pointer-events: none; }
+        .opt-card { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 16px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
+        .opt-card.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.08); }
+        .vid-thumb { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; position: relative; }
+        .vid-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transition: opacity 0.3s; pointer-events: none; }
         .opt-card:hover .vid-thumb video { opacity: 1; }
-        .theme-ball { width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; box-shadow: 0 0 15px currentColor; }
+        .theme-ball { width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; box-shadow: 0 0 15px currentColor; border: 2px solid rgba(255,255,255,0.2); }
 
         @media(max-width: 768px) {
             .winner-single { font-size: 4rem; }
-            .dock-bar { padding: 20px 15px; }
+            .dock-bar { padding: 20px 15px; border-radius: 20px; }
             .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
-            
-            /* 手机端全新布局：从上到下 - 设置/数量 -> 开始大按钮 */
-            .dock-row-main {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                grid-template-rows: auto auto; /* 两行：上行选项，下行按钮 */
-                gap: 15px;
-            }
-            
-            /* 左上：数量加减 */
-            .stepper-group {
-                grid-row: 1;
-                grid-column: 1;
-                margin-right: 5px;
-            }
-
-            /* 右上：快捷选项（Chips）- 均匀分布 */
-            .quick-chips {
-                grid-row: 1;
-                grid-column: 2;
-                width: 100%;
-                justify-content: space-between;
-                gap: 8px;
-            }
-            .chip {
-                flex: 1;
-                padding: 8px 0; /* 增加点击高度 */
-                min-width: 0;
-            }
-
-            /* 下方：全宽、巨大的START按钮 */
-            .btn-start {
-                grid-row: 2;
-                grid-column: 1 / -1; /* 跨越所有列 */
-                width: 100%;
-                height: 56px; /* 更高 */
-                border-radius: 28px;
-                font-size: 1.3rem; /* 更大字体 */
-                justify-content: center; /* 文字居中 */
-                margin-top: 5px;
-            }
+            .dock-row-top { margin-bottom: 5px; }
+            .input-wrapper { background: rgba(0,0,0,0.3); }
+            .dock-row-main { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 12px; }
+            .stepper-group { grid-column: 1; grid-row: 1; }
+            .quick-chips { grid-column: 2; grid-row: 1; justify-content: space-between; width: 100%; }
+            .chip { width: auto; flex: 1; height: 38px; border-radius: 19px; }
+            .btn-start { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 54px; font-size: 1.2rem; justify-content: center; }
+            .shock-text { font-size: 4rem; }
+            .prize-tag { font-size: 2rem; letter-spacing: 2px; }
         }
     </style>
 </head>
@@ -185,8 +233,10 @@
     
     <div id="videoLayer">
         <div class="video-wrapper">
-             <button class="skip-btn" onclick="App.video.skip()">✕ 跳过</button>
-            <video id="mainVideo" playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
+<button class="skip-btn" onclick="App.video.skip()">
+                <span class="material-icons" style="font-size:1.1rem">fast_forward</span> 跳过
+            </button>
+            <video id="mainVideo" playsinline preload="auto" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
         </div>
     </div>
 
@@ -195,7 +245,7 @@
             <div class="logo-dot"></div>
             <span>Lucky Galaxy</span>
         </div>
-        <div style="display:flex; gap:10px">
+<div style="display:flex; gap:10px">
             <button class="nav-btn" onclick="App.ui.openModal('settings')"><span class="material-icons">settings</span></button>
             <button class="nav-btn" onclick="App.ui.openDrawer('list')">
                 <span class="material-icons">people</span> 
@@ -213,12 +263,13 @@
         <div class="dock">
             <div class="dock-bar">
                 <div class="dock-row-top">
-                    <button class="btn-circle" onclick="App.logic.undo()" title="撤销">
-                        <span class="material-icons" style="font-size:1.2rem">undo</span>
-                    </button>
-                    <input type="text" id="inpPrize" value="幸运之星" oninput="App.ui.updatePreview()">
-                    <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem; color:#94a3b8; cursor:pointer; flex-shrink:0">
-                        <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent)"> 可重复
+                    <button class="c-btn" onclick="App.logic.undo()" title="撤销上一次"><span class="material-icons">undo</span></button>
+                    <div class="input-wrapper">
+                        <input type="text" id="inpPrize" value="幸运之星" placeholder="输入奖项名称" oninput="App.ui.updatePreview()">
+                    </div>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; color:#cbd5e1; cursor:pointer; padding:5px 8px; border-radius:8px; transition:0.2s" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                        <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent); width:16px; height:16px;"> 
+                        <span style="white-space:nowrap; font-family:var(--font-main); font-weight:600">允许重复</span>
                     </label>
                 </div>
 
@@ -233,38 +284,35 @@
                         <button class="chip" onclick="App.logic.setCount(3)">3</button>
                         <button class="chip" onclick="App.logic.setCount(5)">5</button>
                         <button class="chip" onclick="App.logic.setCount(10)">10</button>
-                        <button class="chip" onclick="App.logic.setCount('all')">All</button>
+                        <button class="chip" onclick="App.logic.setCount('all')" style="font-size:0.75rem">ALL</button>
                     </div>
 
                     <button class="btn-start" onclick="App.logic.start()">
-                        <span class="material-icons" style="font-size:1.2rem">rocket_launch</span>
-                        <span style="margin-left:2px">Start</span>
+                        <span class="material-icons">rocket_launch</span>
+                        <span>Start</span>
                     </button>
                 </div>
             </div>
         </div>
-
-        <div class="copyright-bar">
-            Copyright © 2025 QwejayHuang. All rights reserved.
-        </div>
+        <div class="copyright-bar">Designed for Galaxy Experience</div>
     </div>
 
     <div class="overlay" id="overlay_list" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="drawer">
-            <div class="d-header">名单管理 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-header">名单池管理 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
             <div class="d-content">
-                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                    <span>待抽池 (<b id="countRemain" style="color:var(--accent)">0</b>)</span>
-                    <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem" onclick="App.logic.clearRemain()">清空</button>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center">
+                    <span style="font-size:0.9rem; color:#94a3b8; font-family:var(--font-main)">共 <b id="countRemain" style="color:var(--accent); font-family:var(--font-num)">0</b> 人</span>
+                    <button class="nav-btn" style="padding:6px 12px; font-size:0.8rem" onclick="App.logic.clearRemain()">清空</button>
                 </div>
-                <textarea id="txtPool" class="full-input" placeholder="粘贴名单，每行一个名字"></textarea>
+                <textarea id="txtPool" class="full-input" placeholder="请在此处粘贴名单..."></textarea>
                 <div style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1)">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                        <span>已中奖 (<b id="countDrawn" style="color:#f87171">0</b>)</span>
-                        <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem; border-color:#f87171; color:#f87171" onclick="App.logic.resetAll()">全部重置</button>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center">
+                        <span style="font-size:0.9rem; color:#94a3b8; font-family:var(--font-main)">已中奖 (<b id="countDrawn" style="color:#f87171; font-family:var(--font-num)">0</b>)</span>
+                        <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem; border-color:rgba(248,113,113,0.3); color:#f87171" onclick="App.logic.resetAll()">全部重置</button>
                     </div>
-                    <div id="listDrawn" style="max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:10px; padding:10px;"></div>
-                </div>
+                    <div id="listDrawn" style="max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:12px; padding:10px; font-size:0.9rem; color:#cbd5e1; font-family:var(--font-num)"></div>
+</div>
             </div>
         </div>
     </div>
@@ -278,13 +326,13 @@
 
     <div class="overlay" id="overlay_settings" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="modal">
-            <div class="d-header">设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-header">全局设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
             <div class="d-content">
-                <h3>主题颜色</h3>
+                <h3 style="font-family:var(--font-main)">主题风格</h3>
                 <div class="grid-options" id="gridThemes" style="margin:15px 0 30px"></div>
-                <h3 style="display:flex; justify-content:space-between">过场动画 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:5px"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:auto"> 开启</label></h3>
-                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px">视频会在后台自动下载。如果未下载完成，首次抽取将自动跳过动画。</div>
-                <div class="grid-options" id="gridVideos" style="margin-top:15px"></div>
+                <h3 style="display:flex; justify-content:space-between; font-family:var(--font-main)">开奖动画视频 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:8px; cursor:pointer"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:16px; height:16px; accent-color:var(--accent)"> 启用视频</label></h3>
+                <div style="font-size:0.85rem; color:#64748b; margin-bottom:15px; margin-top:-5px; font-family:var(--font-main)">若视频加载超时，将自动使用流光特效代替。</div>
+                <div class="grid-options" id="gridVideos"></div>
                 <input type="file" id="fileVid" hidden accept="video/mp4" onchange="App.video.upload(this)">
             </div>
         </div>
@@ -323,7 +371,6 @@
                 await DB.init();
                 const load = k => { try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
                 const s = App.state;
-                
                 const savedPool = load('pool');
                 if (!savedPool || (savedPool.length === 0 && (!load('drawn') || load('drawn').length === 0))) {
                     s.pool = Array.from({length: 35}, (_, i) => String(i + 1));
@@ -332,7 +379,7 @@
                 }
 
                 s.drawn = load('drawn') || [];
-                s.batches = load('batches') || [];
+s.batches = load('batches') || [];
                 s.history = load('history') || [];
                 s.theme = load('theme') || 'blue';
                 s.vidId = load('vidId') || 'default';
@@ -369,7 +416,8 @@
             },
 
             canvas: {
-                ctx: null, stars: [], width: 0, height: 0, animId: null,
+                ctx: null, bodies: [], width: 0, height: 0, animId: null,
+                planetColors: [['#3b82f6', '#1d4ed8'], ['#ef4444', '#991b1b'], ['#a855f7', '#6b21a8'], ['#fbbf24', '#b45309']],
                 init() {
                     const cvs = $('#bgCanvas');
                     this.ctx = cvs.getContext('2d');
@@ -383,44 +431,53 @@
                     };
                     window.addEventListener('resize', resize);
                     resize();
-
-                    for(let i=0; i<800; i++) this.stars.push({
-                        x: Math.random() * 2000 - 1000,
-                        y: Math.random() * 2000 - 1000,
-                        z: Math.random() * 1000,
-                        size: Math.random() * 2 + 0.5 
-                    });
+                    for(let i=0; i<600; i++) this.addBody(true);
                     this.loop();
                 },
+                addBody(initParams = false) {
+                    const isPlanet = Math.random() < 0.005; 
+                    const isStar = Math.random() < 0.2; 
+                    const z = initParams ? Math.random() * 2000 : 2000; 
+                    const body = {
+x: Math.random() * 4000 - 2000,
+                        y: Math.random() * 4000 - 2000,
+                        z: z,
+                        type: isPlanet ? 2 : (isStar ? 1 : 0),
+                        size: isPlanet ? Math.random() * 40 + 20 : (Math.random() * 2),
+                        color: isPlanet ? this.planetColors[Math.floor(Math.random() * this.planetColors.length)] : null
+                    };
+                    this.bodies.push(body);
+                    return body;
+                },
                 loop() {
-                    const { ctx, width, height, stars } = this;
+                    const { ctx, width, height, bodies } = this;
                     const cx = width / 2;
                     const cy = height / 2;
-                    
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "white";
-                    
-                    stars.forEach(s => {
-                        s.z -= 1.5; 
-                        if(s.z <= 0) {
-                            s.z = 1000;
-                            s.x = Math.random() * 2000 - 1000;
-                            s.y = Math.random() * 2000 - 1000;
+                    ctx.fillStyle = "rgba(15, 23, 42, 0.4)"; // Deep Dark Blue fade
+                    ctx.fillRect(0, 0, width, height);
+                    for (let i = bodies.length - 1; i >= 0; i--) {
+                        let b = bodies[i];
+                        b.z -= 4; 
+                        if(b.z <= 10) { bodies.splice(i, 1); this.addBody(); continue; }
+                        const scale = 400 / b.z;
+                        const x2d = cx + b.x * scale;
+                        const y2d = cy + b.y * scale;
+                        if(x2d < -100 || x2d > width+100 || y2d < -100 || y2d > height+100) continue;
+                        const s2d = b.size * scale;
+                        const alpha = Math.min(1, (2000 - b.z) / 1000);
+                        ctx.globalAlpha = alpha;
+                        if (b.type === 2) { 
+                            const grad = ctx.createRadialGradient(x2d - s2d*0.3, y2d - s2d*0.3, s2d*0.1, x2d, y2d, s2d);
+                            grad.addColorStop(0, b.color[0]); grad.addColorStop(1, b.color[1]);
+                            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2); ctx.fill();
+                            ctx.shadowBlur = s2d; ctx.shadowColor = b.color[0]; ctx.fill(); ctx.shadowBlur = 0;
+                        } else {
+                            ctx.globalAlpha = alpha * (b.type === 1 ? 1 : 0.5);
+                            ctx.fillStyle = b.type === 1 ? "#ffffff" : "#bdc3c7";
+                            ctx.beginPath(); ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2); ctx.fill();
+                            if(b.type === 1 && b.z < 1000) { ctx.shadowBlur = 10; ctx.shadowColor = "white"; ctx.fill(); ctx.shadowBlur = 0; }
                         }
-                        
-                        const scale = 500 / s.z;
-                        const x2d = cx + s.x * scale;
-                        const y2d = cy + s.y * scale;
-                        const s2d = s.size * scale;
-                        
-                        if(x2d > 0 && x2d < width && y2d > 0 && y2d < height) {
-                            const alpha = Math.min(1, (1000 - s.z) / 500); 
-                            ctx.globalAlpha = alpha;
-                            ctx.beginPath();
-                            ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2);
-                            ctx.fill();
-                        }
-                    });
+                    }
                     this.animId = requestAnimationFrame(() => this.loop());
                 }
             },
@@ -437,7 +494,17 @@
                 },
                 setCount: (n) => {
                     const input = $('#inpCount');
-                    if (n === 'all') { input.value = Math.max(1, App.state.pool.length); } else { input.value = n; }
+                    const chips = $$('.chip');
+                    chips.forEach(c => c.classList.remove('active-chip'));
+                    if (n === 'all') { 
+                        input.value = Math.max(1, App.state.pool.length); 
+                        if(chips[3]) chips[3].classList.add('active-chip');
+                    } else { 
+                        input.value = n; 
+                        if(n===3 && chips[0]) chips[0].classList.add('active-chip');
+                        if(n===5 && chips[1]) chips[1].classList.add('active-chip');
+                        if(n===10 && chips[2]) chips[2].classList.add('active-chip');
+                    }
                     App.ui.updatePreview();
                 },
 
@@ -465,17 +532,16 @@
                     }
                     s.batches.push(winners);
                     
-                    const prize = $('#inpPrize').value;
+                    const prize = $('#inpPrize').value || 'Lucky Prize';
                     s.history.unshift({ t: new Date().toLocaleTimeString(), p: prize, n: winners.join(', ') });
                     if(s.history.length > 50) s.history.pop();
                     
                     App.data.save();
                     App.ui.refreshInfo();
                     $('#txtPool').value = s.pool.join('\n');
+                    
+                    await App.video.smartPlay(); 
 
-                    if($('#checkVideo').checked) { 
-                        await App.video.play(); 
-                    }
                     App.ui.showResult(winners, prize);
                 },
                 undo: () => {
@@ -487,7 +553,7 @@
                         s.drawn = s.drawn.filter(n => !lastBatch.includes(n));
                         s.pool = [...lastBatch, ...s.pool];
                     }
-                    s.history.shift();
+s.history.shift();
                     App.data.save();
                     $('#txtPool').value = s.pool.join('\n');
                     App.ui.refreshInfo();
@@ -526,16 +592,42 @@
                     $('#labelTotal').innerText = `${s.pool.length}/${total}`;
                     $('#countRemain').innerText = s.pool.length;
                     $('#countDrawn').innerText = s.drawn.length;
-                    $('#listDrawn').innerHTML = s.drawn.map(n => `<div style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1)">${n}</div>`).join('');
+                    $('#listDrawn').innerHTML = s.drawn.map(n => `<div style="padding:8px 5px; border-bottom:1px solid rgba(255,255,255,0.05)">${n}</div>`).join('');
                 },
                 updatePreview: () => {
                     const ph = $('#placeholder');
-                    if(ph && !$('#stage .result-box')) {
-                        const txt = $('#inpPrize').value + " " + $('#inpCount').value + "人";
+                    if(ph && !$('#stage .result-box') && !$('.shock-container')) {
+                        const txt = ($('#inpPrize').value || '???') + " × " + $('#inpCount').value;
                         ph.className = 'placeholder ready';
-                        ph.innerHTML = `<div style="font-size:1.2rem; opacity:0.6; margin-bottom:10px">准备抽取</div>${txt}`;
+                        ph.innerHTML = `<div style="font-size:1.4rem; opacity:0.6; margin-bottom:15px; font-weight:600; letter-spacing:4px; font-family:var(--font-main)">NEXT DRAW</div>${txt}`;
                     }
                 },
+                
+                runShockingAnimation: () => new Promise(resolve => {
+                    const st = $('#stage');
+                    st.innerHTML = '<div class="shock-container"><div class="shock-scanline"></div><div id="shockText" class="shock-text">LUCKY</div></div>';
+                    
+                    const pool = App.state.pool.length > 0 ? App.state.pool : ['Wait...', 'Galaxy', 'Star', 'Lucky', 'Winner'];
+                    const el = $('#shockText');
+                    
+                    let startTime = null;
+                    const duration = 2200; 
+                    
+                    function step(timestamp) {
+                        if (!startTime) startTime = timestamp;
+                        const progress = timestamp - startTime;
+                        if (progress % 3 === 0) { 
+                            el.innerText = pool[Math.floor(Math.random() * pool.length)];
+                        }
+                        if (progress < duration) {
+                            requestAnimationFrame(step);
+                        } else {
+                            resolve();
+                        }
+                    }
+                    requestAnimationFrame(step);
+                }),
+
                 showResult: (list, prize) => {
                     const st = $('#stage');
                     st.innerHTML = ''; 
@@ -564,72 +656,106 @@
                 renderHistory: () => {
                     const h = App.state.history;
                     const el = $('#listHistory');
-                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:50px">暂无中奖记录</div>'; return; }
-                    el.innerHTML = h.map(i => `<div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;"><div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between"><span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span></div><div style="margin-top:5px; font-size:0.9rem; line-height:1.4; color:#e2e8f0">${i.n}</div></div>`).join('');
+                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:50px; font-family:var(--font-main)">暂无中奖记录</div>'; return; }
+                    el.innerHTML = h.map(i => `<div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; margin-bottom:10px;"><div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between; margin-bottom:6px; font-family:var(--font-num)"><span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span></div><div style="font-size:0.95rem; line-height:1.5; color:#cbd5e1; font-family:var(--font-main)">${i.n}</div></div>`).join('');
                 },
                 toast: (msg) => { const t=$('#toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2000); },
                 openModal: (id) => { $(`#overlay_${id}`).classList.add('open'); if(id==='settings') App.ui.renderSettings(); },
                 openDrawer: (id) => $(`#overlay_${id}`).classList.add('open'),
                 closeAll: () => $$('.overlay').forEach(el => el.classList.remove('open')),
-                
                 applyTheme: (key) => {
                     const t = App.themes[key]; App.state.theme = key;
                     const r = document.documentElement.style;
                     r.setProperty('--accent', t.c); r.setProperty('--accent-glow', `0 0 35px ${t.c}cc`);
                     r.setProperty('--grad-txt', `linear-gradient(135deg, white 0%, ${t.g2} 60%, ${t.c} 100%)`);
-                    $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 100%)`;
+                    $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 120%)`;
                     App.data.save(); if($('#gridThemes').innerHTML) App.ui.renderSettings();
                 },
                 renderSettings: async () => {
-                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div>${v.name}</div></div>`).join('');
+                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div style="font-family:var(--font-main)">${v.name}</div></div>`).join('');
                     const dbVids = await DB.getAll();
-                    const all = [{id:'default',name:'默认',src:'load.mp4'}, {id:'v2',name:'备用',src:'load2.mp4'}, ...dbVids];
+                    const all = [{id:'default',name:'默认视频',src:'load.mp4'}, {id:'v2',name:'备用视频',src:'load2.mp4'}, ...dbVids];
                     $('#gridVideos').innerHTML = all.map(v => {
-                        const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
-                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed"><span class="material-icons" style="font-size:2rem">add_circle</span><div>上传</div></div>`;
+const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
+                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem; font-family:var(--font-main)">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
+                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="material-icons" style="font-size:2rem">add_circle_outline</span><div style="font-family:var(--font-main)">上传MP4</div></div>`;
                     $$('.opt-card video').forEach(v => { v.parentElement.parentElement.onmouseenter = () => v.play(); v.parentElement.parentElement.onmouseleave = () => v.pause(); });
                 }
             },
-
-            video: {
+video: {
                 videoCache: {},
                 userVids: [],
-
                 preload: async () => {
                     App.video.userVids = await DB.getAll();
                     const vids = [{id:'default', src:'load.mp4'}, {id:'v2', src:'load2.mp4'}];
                     vids.forEach(v => {
                         fetch(v.src).then(r => r.blob()).then(blob => {
                             App.video.videoCache[v.id] = URL.createObjectURL(blob);
-                            console.log(`[Video] ${v.id} preloaded.`);
-                        }).catch(e => console.log(`[Video] Failed to preload ${v.id}`, e));
+                            console.log(`[Video] ${v.id} ready.`);
+                        }).catch(e => console.log(`[Video] Cache skipped for now: ${v.id}`));
                     });
                 },
 
-                play: () => new Promise(resolve => {
+                smartPlay: () => new Promise(resolve => {
+                    if (!$('#checkVideo').checked) return App.ui.runShockingAnimation().then(resolve);
+
                     const currentId = App.state.vidId;
                     let src = null;
                     const userVid = App.video.userVids.find(x => x.id === currentId);
-                    if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
+if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
                     else if (App.video.videoCache[currentId]) { src = App.video.videoCache[currentId]; }
+                    else if (currentId === 'default') { src = 'load.mp4'; } 
+                    else if (currentId === 'v2') { src = 'load2.mp4'; }
 
-                    if (!src) { App.ui.toast("视频未就绪，跳过动画"); return resolve(); }
+                    if (!src) return App.ui.runShockingAnimation().then(resolve);
 
-                    const v = $('#mainVideo'); const vl = $('#videoLayer');
-                    v.src = src; v.muted = false; v.currentTime = 0; vl.classList.add('active');
-                    const end = () => { vl.classList.remove('active'); v.pause(); resolve(); };
-                    v.onended = end; v.onerror = end; v.play().catch(end);
+                    const v = $('#mainVideo'); 
+                    const vl = $('#videoLayer');
+                    v.src = src; 
+                    v.muted = false; 
+                    v.currentTime = 0; 
+                    v.load(); 
+
+                    const mobileTimeout = setTimeout(() => {
+                        console.log("Mobile/Network timeout. Fallback.");
+                        v.pause();
+                        v.src = ""; 
+                        vl.classList.remove('active');
+                        App.ui.runShockingAnimation().then(resolve);
+                    }, 4000); 
+
+                    v.onplaying = () => {
+                        clearTimeout(mobileTimeout);
+                        vl.classList.add('active'); 
+                    };
+                    v.onended = () => {
+                        clearTimeout(mobileTimeout);
+                        vl.classList.remove('active');
+                        v.pause();
+                        resolve();
+                    };
+                    v.onerror = () => {
+                        clearTimeout(mobileTimeout);
+                        vl.classList.remove('active');
+                        App.ui.runShockingAnimation().then(resolve);
+                    };
+
+                    v.play().catch(e => {
+                        console.log("Play rejected by browser policy", e);
+                        clearTimeout(mobileTimeout);
+                        vl.classList.remove('active');
+                        App.ui.runShockingAnimation().then(resolve);
+                    });
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
                 upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.preload(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
-                loadList: async () => { App.video.userVids = await DB.getAll(); },
-                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换'); },
+                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换视频'); },
                 del: async (id) => { await DB.del(id); await App.video.preload(); App.state.vidId='default'; App.ui.renderSettings(); }
             }
         };
 
-        window.onload = async () => { await App.init(); };
+        window.onload = async () => { await App.init(); xfix(); };
+        function xfix() { document.addEventListener('touchstart', function(){}, {passive: false}); }
     </script>
 </body>
 </html>
