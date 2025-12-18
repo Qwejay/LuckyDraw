@@ -3,18 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Lucky Galaxy 1.5</title>
+    <title>✨ Lucky Galaxy 2.0</title>
+    <!-- 建议本地放置 favicon，或者保持现状 -->
     <link rel="icon" href="favourite.ico" type="image/x-icon">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
+        /* 引入未来感字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,700&family=Rajdhani:wght@500;700&display=swap');
         @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
 
         :root {
             --bg-deep: #0f172a; 
             --accent: #2dd4bf; 
-            --accent-glow: 0 0 35px rgba(45, 212, 191, 0.8);
+            --accent-glow: 0 0 35px rgba(45, 212, 191, 0.6);
             --grad-txt: linear-gradient(135deg, #ffffff 0%, #ccfbf1 50%, #99f6e4 100%);
-            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-bg: rgba(20, 30, 48, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --dock-radius: 20px;
+            --font-main: 'Exo 2', sans-serif;
+            --font-num: 'Rajdhani', sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
@@ -22,276 +28,459 @@
         video::-webkit-media-controls { display: none !important; }
 
         body {
-            font-family: 'Inter', sans-serif; background-color: #000; color: #f8fafc;
+            font-family: var(--font-main); background-color: #000; color: #f8fafc;
             height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative;
+            transition: background 0.5s; user-select: none;
         }
 
-        #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #1e293b 0%, #000000 100%); }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
 
-        #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; }
-        #videoLayer.active { display: flex; animation: fadeIn 0.3s forwards; pointer-events: auto; }
+        /* 真实感星空背景 */
+        #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #0f172a 0%, #000000 120%); }
+        #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; opacity: 0; transition: opacity 0.3s; }
+        #videoLayer.active { display: flex; opacity: 1; pointer-events: auto; }
         .video-wrapper { width: 100%; height: 100%; position: relative; }
         video#mainVideo { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        
         .skip-btn {
             position: absolute; top: 60px; right: 40px; padding: 10px 24px;
-            background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3);
-            color: white; border-radius: 30px; cursor: pointer; z-index: 10010;
-            display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1rem;
-            backdrop-filter: blur(5px);
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: rgba(255,255,255,0.9); border-radius: 30px; cursor: pointer; z-index: 10010;
+            display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 0.95rem; font-family: var(--font-main);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: 0.3s; letter-spacing: 0.5px;
+        }
+        .skip-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); color: white; border-color: rgba(255,255,255,0.4); }
+
+        /* 隐身动画 */
+        .top-nav-group, .dock, .event-title {
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        body.ui-stealth .top-nav-group { opacity: 0; pointer-events: none !important; transform: translateY(-20px); }
+        body.ui-stealth .dock { opacity: 0; pointer-events: none !important; transform: translateY(20px); }
+        body.ui-stealth .event-title { opacity: 0; pointer-events: none !important; transform: translate(-50%, -20px); }
+
+        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: flex-start; padding-top: calc(20px + env(safe-area-inset-top)); }
+        
+        .logo { font-size: 1.6rem; font-weight: 800; display: flex; gap: 12px; align-items: center; letter-spacing: 1px; opacity: 0.95; font-family: var(--font-num); text-transform: uppercase; transition: opacity 0.3s; z-index: 12; height: 42px; pointer-events: none; }
+        .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); position: relative; }
+        .logo-dot::after { content:''; position: absolute; inset:-4px; border:1px solid var(--accent); border-radius: 50%; opacity: 0.5; animation: ping 2s infinite; }
+        
+        .event-title {
+            position: absolute; left: 50%; 
+            top: calc(35px + env(safe-area-inset-top)); 
+            transform: translateX(-50%); 
+            width: 700px; max-width: 70vw;
+            height: auto; min-height: 50px;
+            background: transparent; border: 1px solid transparent; 
+            color: rgba(255,255,255,0.95); 
+            font-family: var(--font-main); font-weight: 800; font-size: 1.8rem; line-height: 1.3;
+            text-align: center; padding: 5px; z-index: 11; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            resize: none; overflow: hidden; border-radius: 8px;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .event-title:hover { background: rgba(255,255,255,0.02); }
+        .event-title:focus { border-color: rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); outline: none; }
+        .top-nav-group { display: flex; gap: 10px; z-index: 12; height: 42px; align-items: center; }
+
+        .nav-btn { 
+            padding: 8px 14px; border-radius: 14px; 
+            background: var(--glass-bg); color: #cbd5e1; border: 1px solid var(--glass-border); 
+            cursor: pointer; display: flex; gap: 6px; align-items: center; font-weight: 600; font-family: var(--font-num); font-size: 1rem;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            transition: 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.4); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        .nav-btn.music-muted { opacity: 0.5; }
+        .nav-btn.music-muted:hover { opacity: 1; }
+
+        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; perspective: 1000px; }
+        
+        #stage-inp-label {
+            background: transparent; border: 1px solid transparent; 
+            font-family: var(--font-main); 
+            font-size: min(1.8rem, 4vw);
+            font-weight: 700; 
+            color: rgba(255,255,255,0.6); text-align: center; width: 60%;
+            letter-spacing: 5px; margin-bottom: 2vh; text-transform: uppercase;
+            transition: 0.3s; border-radius: 4px;
+        }
+        #stage-inp-label:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.9); }
+        #stage-inp-label:focus { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); color: #fff; outline:none; }
+
+        #stage-inp-prize {
+            background: transparent; border: none; border-bottom: 2px solid transparent;
+            font-family: var(--font-main); 
+            font-size: min(6rem, 12vw);
+            font-weight: 800;
+            color: var(--accent); text-align: center; width: 90%;
+            text-transform: uppercase; text-shadow: var(--accent-glow), 0 0 20px rgba(0,0,0,0.5);
+            transition: 0.3s; margin-bottom: 2vh; line-height: 1.1;
+        }
+        #stage-inp-prize:focus { border-bottom-color: var(--accent); outline: none; }
+        #stage-inp-prize:hover { background: rgba(255,255,255,0.02); }
+
+        .stage-count-wrapper {
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-num); 
+            font-size: min(3.5rem, 8vw);
+            font-weight: 700;
+            color: rgba(255,255,255,0.5); transition: 0.3s;
+            padding: 5px 20px; border-radius: 12px;
+            cursor: ns-resize; 
+        }
+        .stage-count-wrapper:hover { color: rgba(255,255,255,1); background: rgba(255,255,255,0.08); text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .stage-count-wrapper span { margin-right: 8px; padding-bottom: 4px; }
+        
+        #stage-inp-count {
+            background: transparent; border: none; 
+            color: inherit; font-family: inherit; font-size: inherit; font-weight: inherit;
+            width: 2.5em; text-align: center; padding: 0;
+            -moz-appearance: textfield;
+        }
+        #stage-inp-count:focus { outline: none; border-bottom: 2px solid rgba(255,255,255,0.5); }
+        .placeholder { display: flex; flex-direction: column; align-items: center; width: 100%; transition: 0.3s; }
+        .placeholder.ready { animation: pulseDraw 4s infinite; }
+        @keyframes pulseDraw { 0% { opacity: 0.85; transform: scale(0.99); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 0.85; transform: scale(0.99); } }
+
+        .result-box { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            width: 100%; max-width: 100%; min-height: 100%; 
+            animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding-bottom: 8vh; 
+        }
+        .prize-tag { 
+            font-family: var(--font-num); font-size: min(3rem, 5vh); font-weight: 800; 
+            margin-bottom: 3vh; text-align: center; color: var(--accent); 
+            text-shadow: 0 0 35px var(--accent-glow), 0 0 10px rgba(255,255,255,0.4);
+            letter-spacing: 5px; text-transform: uppercase;
+            animation: floatText 3s ease-in-out infinite; z-index: 100;
+        }
+        @keyframes floatText { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
+        
+        .winner-grid-wrapper {
+            width: 100%; max-width: 100vw;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: visible; padding: 0 4vw;
+        }
+        .layout-engine { 
+            display: flex; flex-wrap: wrap; justify-content: center; 
+            align-content: center; align-items: center;
+            gap: 3vh 6vw; width: 100%;
+        }
+        .winner-item { 
+    font-family: var(--font-main); font-weight: 800; 
+    background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+    text-shadow: 0 0 40px var(--accent-glow); text-align: center; 
+    animation: itemPop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; white-space: nowrap; 
+    display: flex; align-items: center; justify-content: center; 
+    padding: 10px 20px; 
+    line-height: 1.1; flex: 0 1 auto;
+        }
+        .winner-item:hover { transform: scale(1.05); filter: brightness(1.3); z-index: 10; cursor: default; }
+        
+        .winner-single { 
+            font-family: var(--font-main); font-weight: 900; text-align: center; margin: auto; line-height: 1; 
+            background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            text-shadow: 0 0 80px var(--accent-glow); width: 100%; max-width: 100%;
+            display: flex; justify-content: center; align-items: center;
         }
 
-        .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); padding-top: calc(20px + env(safe-area-inset-top)); }
-        .logo { font-size: 1.5rem; font-weight: 900; display: flex; gap: 12px; align-items: center; }
-        .logo-dot { width: 20px; height: 20px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); }
-        .nav-btn { padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid var(--glass-border); cursor: pointer; display: flex; gap: 8px; align-items: center; font-weight: 600; }
-        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
-
-        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; }
-        .placeholder { font-size: 5rem; font-weight: 900; color: rgba(255,255,255,0.1); letter-spacing: 10px; text-align: center; }
-        .placeholder.ready { color: var(--accent); opacity: 1; text-shadow: var(--accent-glow); animation: pulse 1.5s infinite; font-size: 4rem; letter-spacing: 2px; }
-
-        .result-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1600px; height: 100%; max-height: 85vh; animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .prize-tag { font-size: 2.8rem; font-weight: 900; margin-bottom: 30px; text-align: center; background: linear-gradient(to bottom, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: var(--accent-glow); flex-shrink: 0; letter-spacing: 2px; }
+        @keyframes popIn { from { transform: scale(0.9) translateY(40px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        @keyframes itemPop { from { transform: translateY(40px) scale(0.8); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes textFlicker { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.85; transform: scale(1.02); } }
         
-        .winner-grid-wrapper { width: 100%; overflow-y: auto; padding: 20px; mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20px, black 90%, transparent); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
-        .layout-engine { width: 100%; margin: auto; }
-        .layout-flex { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; }
-        .layout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; justify-content: center; }
-
-        .winner-item { font-weight: 900; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px var(--accent-glow); text-align: center; animation: itemPop 0.5s backwards; transition: transform 0.3s; white-space: nowrap; display: flex; align-items: center; justify-content: center; padding: 10px; min-height: 80px; }
-        .winner-item:hover { transform: scale(1.15); filter: brightness(1.3); z-index: 10; }
-        .winner-single { font-size: clamp(6rem, 15vw, 12rem); text-align: center; margin: auto; line-height: 1.1; background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 80px var(--accent-glow); }
-
-        @keyframes popIn { from { transform: scale(0.9) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-        @keyframes itemPop { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .shock-container {
+            position: fixed; inset: 0; z-index: 5000;
+            background: radial-gradient(circle, rgba(0,0,0,0.6) 0%, #000 100%);
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(5px); flex-direction: column;
+            pointer-events: none; overflow: hidden;
+        }
+        .shock-text {
+            font-family: var(--font-num); font-size: 10rem; font-weight: 900;
+            color: #fff; text-shadow: 0 0 60px var(--accent-glow);
+            white-space: nowrap; animation: textFlicker 0.06s infinite alternate;
+            background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+        .shock-scanline {
+            position: absolute; left: 0; width: 100%; height: 2px;
+            background: rgba(255,255,255,0.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            animation: scan 0.8s linear infinite; top: -10px; opacity: 0.3;
+        }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
 
         .bottom-ui-container {
             position: relative; z-index: 20; width: 100%; display: flex; flex-direction: column; align-items: center;
-            padding-bottom: calc(10px + env(safe-area-inset-bottom));
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 100%); pointer-events: none;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom)); pointer-events: none;
         }
 
-        .dock { padding: 0 15px 10px; display: flex; justify-content: center; width: 100%; pointer-events: auto; }
+        .dock { padding: 0 20px; display: flex; justify-content: center; width: 100%; pointer-events: auto; }
 
         .dock-bar { 
-            background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            border-radius: 30px; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px; align-items: center;
-            width: 100%; max-width: 600px;
+            background: rgba(15, 23, 42, 0.65); 
+            backdrop-filter: blur(25px) saturate(180%); -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            border-radius: var(--dock-radius); 
+            padding: 10px 14px;
+            display: flex; flex-wrap: wrap; gap: 10px; width: fit-content; max-width: 96vw;
+            align-items: center; justify-content: center; transition: transform 0.3s;
         }
         
-        .dock-row-top { display: flex; width: 100%; gap: 10px; align-items: center; }
-        .btn-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
-        .btn-circle:hover { background: var(--accent); color: #000; }
+        .dock-group { display: flex; align-items: center; gap: 8px; }
 
-        input#inpPrize { flex: 1; background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3); color: white; font-weight: 700; font-size: 1.1rem; padding: 5px; text-align: center; font-family: inherit; border-radius: 0; }
-        input#inpPrize:focus { border-color: var(--accent); }
-
-        .dock-row-main { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; }
-        
-        .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; border: 1px solid var(--glass-border); padding: 3px; gap: 2px; flex: 0 0 auto; }
-        .stepper-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: rgba(255,255,255,0.9); font-size: 1.2rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        .stepper-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .c-btn { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); border: 1px solid transparent; cursor: pointer; padding: 0; width: 38px; height: 38px; border-radius: 12px; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .c-btn:hover { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.1); }
+        .c-btn span.material-icons { font-size: 1.2rem; }
+        .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.06); border-radius: 12px; padding: 2px; gap: 2px; height: 38px; }
+        .stepper-btn { width: 32px; height: 34px; border-radius: 9px; border: none; background: transparent; color: rgba(255,255,255,0.8); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-family: var(--font-num); }
+        .stepper-btn:hover { background: rgba(255,255,255,0.15); color: white; }
         .stepper-btn:active { background: var(--accent); color: #000; }
+        input#inpCount { width: 36px; background: transparent; border: none; color: white; text-align: center; font-weight: 700; font-size: 1.2rem; padding: 0; font-family: var(--font-num); }
         
-        input#inpCount { width: 36px; background: transparent; border: none; color: white; text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0; }
-
-        .quick-chips { display: flex; gap: 6px; flex: 1; justify-content: center; } 
-        .chip { padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-radius: 15px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #e2e8f0; transition: 0.2s; min-width: 32px; text-align: center; }
-        .chip:hover { background: rgba(255,255,255,0.2); color: white; }
-        .chip:active { background: var(--accent); color: #000; border-color: var(--accent); }
+        .chip { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); border: 1px solid transparent; border-radius: 50%; font-size: 0.9rem; font-weight: 700; cursor: pointer; color: #94a3b8; transition: all 0.2s; font-family: var(--font-num); }
+        .chip:hover { background: rgba(255,255,255,0.15); color: white; }
+        .chip.active-chip { background: var(--accent); color: #000; box-shadow: 0 0 10px var(--accent-glow); }
+        .input-wrapper {
+            display: flex; align-items: center; background: rgba(0,0,0,0.25); 
+            border-radius: 12px; padding: 0 6px 0 12px; border: 1px solid rgba(255,255,255,0.08); transition: 0.3s;
+            height: 38px; width: 170px;
+        }
+        .input-wrapper:focus-within { background: rgba(0,0,0,0.4); border-color: var(--accent); width: 220px; box-shadow: 0 0 15px rgba(45, 212, 191, 0.1); }
+        input#inpPrize { flex: 1; min-width: 0; background: transparent; border: none; color: white; font-weight: 600; font-size: 0.95rem; padding: 0; text-align: left; font-family: var(--font-main); }
+        
+        .check-wrapper {
+            display: flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+            margin-left: 6px; position: relative;
+        }
+        .check-wrapper:hover { background: rgba(255,255,255,0.1); }
+        .check-wrapper input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .check-icon { font-size: 1.1rem; color: #475569; transition: 0.2s; }
+        .check-wrapper input:checked + .check-icon { color: var(--accent); text-shadow: 0 0 8px var(--accent); }
 
         .btn-start {
-            background: var(--accent); color: #000; border: none; padding: 0 24px; height: 44px; border-radius: 22px;
-            font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: var(--accent-glow);
-            display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: 0.2s;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%); 
+            color: white; border: none; padding: 0 20px; height: 38px; border-radius: 12px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-main); text-transform: uppercase; letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+            display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: all 0.3s ease;
         }
-        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 0 20px var(--accent-glow); background: white; }
-        .btn-start:active { transform: scale(0.95); }
+        .btn-start:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(45, 212, 191, 0.4); filter: brightness(1.1); }
+        .btn-start:active { transform: scale(0.96); }
+        .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.7rem; color: rgba(255, 255, 255, 0.25); font-weight: 500; margin-top: 6px; pointer-events: auto; letter-spacing: 1px; transition: opacity 0.3s; }
 
-        .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); font-weight: 500; letter-spacing: 1px; margin-top: 5px; pointer-events: auto; }
-
-        .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
+        .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
         .overlay.open { opacity: 1; pointer-events: auto; }
-        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; box-shadow: -20px 0 50px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom); }
+        .drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 90%; background: #0f172a; border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: -20px 0 50px rgba(0,0,0,0.8); padding-bottom: env(safe-area-inset-bottom); }
         .overlay.open .drawer { transform: translateX(0); }
-        .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 20px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .modal { margin: auto; width: 800px; max-width: 95%; max-height: 85vh; background: #1e293b; border-radius: 28px; border: 1px solid var(--glass-border); transform: scale(0.95); transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.6); }
         .overlay.open .modal { transform: scale(1); }
-        .d-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.2rem; background: rgba(0,0,0,0.3); }
-        .d-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
-        textarea.full-input { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 15px; color: white; resize: none; border-radius: 10px; font-size: 1rem; line-height: 1.6; }
-        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) scale(0.9); background: var(--accent); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 20000; }
-        #toast.show { transform: translateX(-50%) scale(1); opacity: 1; }
+        .d-header { padding: 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.25rem; background: rgba(0,0,0,0.2); font-family: var(--font-num); letter-spacing: 0.5px; }
+        
+        /* 布局优化部分 - 开始 */
+        .d-content { flex: 1; padding: 24px; overflow: hidden; display: flex; flex-direction: column; height: 100%; }
+        
+        .pool-section { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-bottom: 20px; }
+        
+        #txtPool { 
+            flex: 1; width: 100%; height: 100% !important; margin-bottom: 0; resize: none; 
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 15px; 
+            color: white; border-radius: 12px; font-size: 1rem; line-height: 1.6; transition: 0.2s; 
+            font-family: var(--font-main); 
+        }
+        #txtPool:focus { border-color: var(--accent); background: rgba(0,0,0,0.5); }
+        
+        .history-section { 
+            flex: 0 0 auto; max-height: 35vh; display: flex; flex-direction: column; 
+            border-top: 1px solid rgba(255,255,255,0.15); padding-top: 15px; margin-top: auto; 
+        }
+        
+        #listHistory { overflow-y: auto; flex: 1; min-height: 0; margin-top: 10px; padding-right: 5px; }
+        
+        #listHistory::-webkit-scrollbar { display: block; width: 4px; }
+        #listHistory::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        /* 布局优化部分 - 结束 */
+
+        .section-title { font-size: 0.95rem; color: #94a3b8; font-family: var(--font-main); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .history-item { background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; margin-bottom:10px; border:1px solid transparent; transition:0.2s; }
+        .history-item:hover { border-color: rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); }
+
+        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateZ(0) scale(0.9); background: rgba(255,255,255,0.95); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); z-index: 20000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-family: var(--font-main); }
+        #toast.show { transform: translateX(-50%) translateZ(0) scale(1); opacity: 1; }
         
         .grid-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
-        .opt-card { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
-        .opt-card.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.05); }
-        .vid-thumb { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; position: relative; }
-        .vid-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; pointer-events: none; }
+        .opt-card { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 16px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
+        .opt-card.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.08); }
+        .vid-thumb { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; position: relative; }
+        .vid-thumb video { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transition: opacity 0.3s; pointer-events: none; }
         .opt-card:hover .vid-thumb video { opacity: 1; }
-        .theme-ball { width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; box-shadow: 0 0 15px currentColor; }
+        .theme-ball { width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; box-shadow: 0 0 15px currentColor; border: 2px solid rgba(255,255,255,0.2); }
+        .music-disc { width: 40px; height: 40px; border-radius: 50%; background: #1e293b; border: 2px solid rgba(255,255,255,0.1); margin: 0 auto; display: flex; align-items: center; justify-content: center; position: relative; }
+        .music-disc::after { content:''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+        .music-disc span { position: absolute; font-size: 1.2rem; color: rgba(255,255,255,0.5); }
+        .active .music-disc { border-color: var(--accent); animation: spin 4s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        @media(max-width: 768px) {
-            .winner-single { font-size: 4rem; }
-            .dock-bar { padding: 20px 15px; }
-            .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
-            
-            /* 手机端全新布局：从上到下 - 设置/数量 -> 开始大按钮 */
-            .dock-row-main {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                grid-template-rows: auto auto; /* 两行：上行选项，下行按钮 */
-                gap: 15px;
-            }
-            
-            /* 左上：数量加减 */
-            .stepper-group {
-                grid-row: 1;
-                grid-column: 1;
-                margin-right: 5px;
-            }
-
-            /* 右上：快捷选项（Chips）- 均匀分布 */
-            .quick-chips {
-                grid-row: 1;
-                grid-column: 2;
-                width: 100%;
-                justify-content: space-between;
-                gap: 8px;
-            }
-            .chip {
-                flex: 1;
-                padding: 8px 0; /* 增加点击高度 */
-                min-width: 0;
-            }
-
-            /* 下方：全宽、巨大的START按钮 */
-            .btn-start {
-                grid-row: 2;
-                grid-column: 1 / -1; /* 跨越所有列 */
-                width: 100%;
-                height: 56px; /* 更高 */
-                border-radius: 28px;
-                font-size: 1.3rem; /* 更大字体 */
-                justify-content: center; /* 文字居中 */
-                margin-top: 5px;
-            }
+        @media(max-width: 600px) {
+            .dock-bar { gap: 10px; border-radius: 20px; max-width: 90vw; }
+            .input-wrapper { width: 100%; flex: 1; order: 10; } 
+            .btn-start { width: 100%; justify-content: center; height: 44px; order: 11; font-size: 1.1rem; }
+            .dock-group:first-child { width: 100%; justify-content: space-between; }
+            .event-title { position: static; transform: none; width: 100%; max-width: 100%; margin: 10px 0; order: 5; font-size: 1.4rem; height: auto!important; }
+            .top-bar { flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .logo { width: 100%; justify-content: center; }
+            .top-nav-group { width: 100%; justify-content: center; margin-top: 5px; }
+            #stage-inp-prize { font-size: 3.5rem; width: 100%; }
+            .history-section { max-height: 45vh; } /* 移动端可以给历史多一点空间，因为键盘弹起会遮挡 */
         }
     </style>
 </head>
 <body>
-
+    <audio id="bgAudio" loop></audio>
     <canvas id="bgCanvas"></canvas>
     
     <div id="videoLayer">
         <div class="video-wrapper">
-             <button class="skip-btn" onclick="App.video.skip()">✕ 跳过</button>
-            <video id="mainVideo" playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
+            <button class="skip-btn" onclick="App.video.skip()">
+                <span class="material-icons" style="font-size:1.1rem">fast_forward</span> 跳过
+            </button>
+            <video id="mainVideo" playsinline preload="auto" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
         </div>
     </div>
-
+    
     <div class="top-bar">
         <div class="logo">
             <div class="logo-dot"></div>
             <span>Lucky Galaxy</span>
         </div>
-        <div style="display:flex; gap:10px">
-            <button class="nav-btn" onclick="App.ui.openModal('settings')"><span class="material-icons">settings</span></button>
-            <button class="nav-btn" onclick="App.ui.openDrawer('list')">
-                <span class="material-icons">people</span> 
-                <span id="labelTotal">0/0</span>
+
+        <textarea id="inpMainTitle" class="event-title" rows="1" spellcheck="false" oninput="App.ui.autoResizeTitle(this); App.ui.updateTitle(this.value)"></textarea>
+
+        <div class="top-nav-group">
+            <button class="nav-btn" onclick="App.ui.openDrawer('data')" title="数据中心 (名单 & 记录)">
+                <span class="material-icons">dns</span> 
+                <span id="labelTotal" style="font-size:0.9rem">0/0</span>
             </button>
-            <button class="nav-btn" onclick="App.ui.openDrawer('history')"><span class="material-icons">history</span></button>
+            
+            <button class="nav-btn" id="btnMusic" onclick="App.audio.toggle()" title="背景音乐开关">
+                <span class="material-icons">music_off</span>
+            </button>
+            <button class="nav-btn" onclick="App.ui.toggleFullScreen()" title="全屏切换">
+                <span class="material-icons" id="iconFS">fullscreen</span>
+            </button>
+            <button class="nav-btn" onclick="App.ui.openModal('settings')" title="更多设置"><span class="material-icons">settings</span></button>
         </div>
     </div>
 
-    <div class="stage" id="stage">
-        <div id="placeholder" class="placeholder">WAITING</div>
-    </div>
+    <div class="stage" id="stage"></div>
 
     <div class="bottom-ui-container">
         <div class="dock">
             <div class="dock-bar">
-                <div class="dock-row-top">
-                    <button class="btn-circle" onclick="App.logic.undo()" title="撤销">
-                        <span class="material-icons" style="font-size:1.2rem">undo</span>
-                    </button>
-                    <input type="text" id="inpPrize" value="幸运之星" oninput="App.ui.updatePreview()">
-                    <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem; color:#94a3b8; cursor:pointer; flex-shrink:0">
-                        <input type="checkbox" id="checkRepeat" style="accent-color:var(--accent)"> 可重复
+                <div class="dock-group">
+                    <button class="c-btn" onclick="App.logic.undo()" title="撤销"><span class="material-icons">undo</span></button>
+                    <div class="stepper-group">
+                        <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
+                        <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.syncCount('bottom')">
+                        <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
+                    </div>
+                    <div style="display:flex; gap:5px">
+                        <button class="chip" onclick="App.logic.setCount(1)">1</button>
+                        <button class="chip" onclick="App.logic.setCount('all')" style="font-size:0.7rem">全部</button>
+                    </div>
+                </div>
+
+                <div class="input-wrapper">
+                    <input type="text" id="inpPrize" value="幸运之星" placeholder="输入奖项..." oninput="App.ui.syncPrize('bottom')">
+                    <label class="check-wrapper" title="允许重复中奖">
+                        <input type="checkbox" id="checkRepeat">
+                        <span class="material-icons check-icon">all_inclusive</span>
                     </label>
                 </div>
 
-                <div class="dock-row-main">
-                    <div class="stepper-group">
-                        <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
-                        <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.updatePreview()">
-                        <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
-                    </div>
-                    
-                    <div class="quick-chips">
-                        <button class="chip" onclick="App.logic.setCount(3)">3</button>
-                        <button class="chip" onclick="App.logic.setCount(5)">5</button>
-                        <button class="chip" onclick="App.logic.setCount(10)">10</button>
-                        <button class="chip" onclick="App.logic.setCount('all')">All</button>
-                    </div>
+                <button class="btn-start" onclick="App.logic.start()">
+                    <span class="material-icons" style="font-size:1.1rem">rocket_launch</span>
+                    <span>Start</span>
+                </button>
 
-                    <button class="btn-start" onclick="App.logic.start()">
-                        <span class="material-icons" style="font-size:1.2rem">rocket_launch</span>
-                        <span style="margin-left:2px">Start</span>
-                    </button>
-                </div>
             </div>
         </div>
-
-        <div class="copyright-bar">
-            Copyright © 2025 QwejayHuang. All rights reserved.
-        </div>
+        <div class="copyright-bar">Copyright © 2025 QwejayHuang. All rights reserved.</div>
     </div>
 
-    <div class="overlay" id="overlay_list" onclick="if(event.target===this) App.ui.closeAll()">
+    <!-- 数据中心 Overlay (结构已更新) -->
+    <div class="overlay" id="overlay_data" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="drawer">
-            <div class="d-header">名单管理 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-header">数据中心 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
             <div class="d-content">
-                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                    <span>待抽池 (<b id="countRemain" style="color:var(--accent)">0</b>)</span>
-                    <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem" onclick="App.logic.clearRemain()">清空</button>
-                </div>
-                <textarea id="txtPool" class="full-input" placeholder="粘贴名单，每行一个名字"></textarea>
-                <div style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1)">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                        <span>已中奖 (<b id="countDrawn" style="color:#f87171">0</b>)</span>
-                        <button class="nav-btn" style="padding:4px 10px; font-size:0.8rem; border-color:#f87171; color:#f87171" onclick="App.logic.resetAll()">全部重置</button>
+                <!-- 上半部分：名单池 (占据绝大部分空间) -->
+                <div class="pool-section">
+                    <div class="section-title">
+                        <span>名单池 (<b id="countRemain" style="color:var(--accent); font-family:var(--font-num)">0</b>)</span>
+                        <button class="nav-btn" style="padding:4px 10px; font-size:0.75rem; height:auto" onclick="App.logic.clearRemain()">清空名单</button>
                     </div>
-                    <div id="listDrawn" style="max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:10px; padding:10px;"></div>
+                    <textarea id="txtPool" placeholder="请在此处粘贴名单，一行一个..." spellcheck="false"></textarea>
+                </div>
+                
+                <!-- 下半部分：历史记录 (限制高度，可滚动) -->
+                <div class="history-section">
+                    <div class="section-title" style="margin-bottom:0">
+                        <span>历史记录 (<b id="countHistoryTotal" style="color:#f87171; font-family:var(--font-num)">0</b>人)</span>
+                        <div style="display:flex; gap:5px">
+                            <button class="nav-btn" style="padding:4px 10px; font-size:0.75rem; height:auto; border-color:rgba(248,113,113,0.3); color:#f87171" onclick="App.logic.resetAll()">全部重置</button>
+                            <button class="nav-btn" style="padding:4px 10px; font-size:0.75rem; height:auto" onclick="App.logic.clearHistory()">删除记录</button>
+                        </div>
+                    </div>
+                    <div id="listHistory">
+                        <!-- 历史记录JS生成 -->
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="overlay" id="overlay_history" onclick="if(event.target===this) App.ui.closeAll()">
-        <div class="drawer">
-            <div class="d-header">中奖记录 <div style="display:flex; gap:10px"><button class="nav-btn" onclick="App.logic.clearHistory()"><span class="material-icons">delete</span></button><button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div></div>
-            <div class="d-content" id="listHistory"></div>
         </div>
     </div>
 
     <div class="overlay" id="overlay_settings" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="modal">
-            <div class="d-header">设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
-            <div class="d-content">
-                <h3>主题颜色</h3>
-                <div class="grid-options" id="gridThemes" style="margin:15px 0 30px"></div>
-                <h3 style="display:flex; justify-content:space-between">过场动画 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:5px"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:auto"> 开启</label></h3>
-                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px">视频会在后台自动下载。如果未下载完成，首次抽取将自动跳过动画。</div>
-                <div class="grid-options" id="gridVideos" style="margin-top:15px"></div>
+            <div class="d-header">全局设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
+            <div class="d-content"> <!-- 这里的 d-content 继承了flex布局，但modal高度自适应，不会出问题 -->
+                <div style="overflow-y:auto; padding-right:5px">
+                    <h3 style="font-family:var(--font-main)">活动信息</h3>
+                    <div style="margin-bottom:20px">
+                        <label style="font-size:0.9rem; color:#94a3b8; display:block; margin-bottom:8px; font-family:var(--font-main)">主标题 (显示在页面顶部)</label>
+                        <div class="input-wrapper" style="width:100%; height:auto">
+                            <textarea id="inpSetTitle" rows="1" placeholder="COSMIC ECHO" oninput="App.ui.updateTitle(this.value)" style="width:100%; border:none; background:transparent; color:white; padding:10px; font-family:var(--font-main); resize:none"></textarea>
+                        </div>
+                    </div>
+
+                    <h3 style="font-family:var(--font-main)">主题风格</h3>
+                    <div class="grid-options" id="gridThemes" style="margin:15px 0 30px"></div>
+                    
+                    <h3 style="font-family:var(--font-main)">背景音乐 / BGM</h3>
+                    <div style="font-size:0.85rem; color:#64748b; margin-bottom:15px; margin-top:-5px; font-family:var(--font-main)">点击右上角音符图标可静音，点击下方卡片切换曲目。</div>
+                    <div class="grid-options" id="gridMusic" style="margin-bottom:30px"></div>
+                    
+                    <h3 style="display:flex; justify-content:space-between; font-family:var(--font-main)">开奖动画视频 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:8px; cursor:pointer"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:16px; height:16px; accent-color:var(--accent)"> 启用视频</label></h3>
+                    <div style="font-size:0.85rem; color:#64748b; margin-bottom:15px; margin-top:-5px; font-family:var(--font-main)">若视频加载超时，将自动使用流光特效代替。</div>
+                    <div class="grid-options" id="gridVideos"></div>
+                </div>
+                
                 <input type="file" id="fileVid" hidden accept="video/mp4" onchange="App.video.upload(this)">
+                <input type="file" id="fileAud" hidden accept="audio/mp3,audio/wav" onchange="App.audio.upload(this)">
             </div>
         </div>
     </div>
 
     <div id="toast">提示信息</div>
-
     <script>
         const $ = s => document.querySelector(s);
         const $$ = s => document.querySelectorAll(s);
@@ -300,46 +489,70 @@
             db: null,
             init() {
                 return new Promise(r => {
-                    const req = indexedDB.open('LuckyGalaxyDB', 1);
-                    req.onupgradeneeded = e => e.target.result.createObjectStore('videos', { keyPath: 'id' });
+                    const req = indexedDB.open('LuckyGalaxyDB', 2);
+                    req.onupgradeneeded = e => { 
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+                        if (!db.objectStoreNames.contains('audios')) db.createObjectStore('audios', { keyPath: 'id' });
+                    };
                     req.onsuccess = e => { this.db = e.target.result; r(); };
                 });
             },
-            getAll: () => new Promise(r => DB.db.transaction('videos','readonly').objectStore('videos').getAll().onsuccess = e => r(e.target.result)),
-            put: v => new Promise(r => DB.db.transaction('videos','readwrite').objectStore('videos').put(v).oncomplete = r),
-            del: id => new Promise(r => DB.db.transaction('videos','readwrite').objectStore('videos').delete(id).oncomplete = r)
+            getAll: (store) => new Promise(r => {
+                const tx = DB.db.transaction(store, 'readonly');
+                tx.objectStore(store).getAll().onsuccess = e => r(e.target.result);
+            }),
+            put: (store, v) => new Promise((resolve, reject) => {
+                const tx = DB.db.transaction(store, 'readwrite');
+                const req = tx.objectStore(store).put(v);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject();
+                req.onerror = () => reject();
+            }),
+            del: (store, id) => new Promise((resolve, reject) => {
+                const tx = DB.db.transaction(store, 'readwrite');
+                const req = tx.objectStore(store).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject();
+            })
         };
 
         const App = {
-            state: { pool: [], drawn: [], batches: [], history: [], theme: 'blue', vidId: 'default' },
+            state: { pool: [], drawn: [], batches: [], history: [], theme: 'blue', vidId: 'default', bgmId: 'bgm1', isMuted: false, eventTitle: '', nextLabel: 'NEXT DRAW' },
             themes: {
                 blue: { c: '#2dd4bf', bg: '#0f172a', g2:'#a5f3fc', name: '极光蓝' },
                 red:  { c: '#f43f5e', bg: '#1a0505', g2:'#fecdd3', name: '火星红' },
                 gold: { c: '#fbbf24', bg: '#1e1a0f', g2:'#fde68a', name: '黑金' },
                 purp: { c: '#d946ef', bg: '#1a0b2e', g2:'#f5d0fe', name: '赛博紫' }
             },
-            
             init: async () => {
                 await DB.init();
                 const load = k => { try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
                 const s = App.state;
-                
                 const savedPool = load('pool');
                 if (!savedPool || (savedPool.length === 0 && (!load('drawn') || load('drawn').length === 0))) {
                     s.pool = Array.from({length: 35}, (_, i) => String(i + 1));
-                } else {
-                    s.pool = savedPool || [];
-                }
+                } else { s.pool = savedPool || []; }
 
                 s.drawn = load('drawn') || [];
                 s.batches = load('batches') || [];
                 s.history = load('history') || [];
                 s.theme = load('theme') || 'blue';
                 s.vidId = load('vidId') || 'default';
+                s.bgmId = load('bgmId') || 'bgm1';
+                s.isMuted = load('isMuted') || false; 
+                s.eventTitle = localStorage.getItem('eventTitle');
+                if(!s.eventTitle) s.eventTitle = "COSMIC ECHO · 星际回响";
+                s.nextLabel = localStorage.getItem('nextLabel') || 'NEXT DRAW'; 
                 
+                const ti = $('#inpMainTitle');
+                if(ti) { 
+                    ti.value = s.eventTitle; 
+                    setTimeout(() => App.ui.autoResizeTitle(ti), 0);
+                }
+
                 $('#txtPool').value = s.pool.join('\n');
                 $('#checkVideo').checked = (load('vidEnabled') !== false);
-                
                 $('#txtPool').addEventListener('input', e => {
                     const txt = e.target.value;
                     s.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
@@ -350,11 +563,17 @@
                 App.ui.applyTheme(s.theme);
                 App.canvas.init(); 
                 App.ui.refreshInfo();
-                App.ui.renderHistory();
-                App.ui.updatePreview();
+                App.ui.renderHistory(); 
+                App.ui.updatePreview(); 
                 App.video.preload();
+                App.audio.init();
+                document.addEventListener('fullscreenchange', App.ui.updateFSIcon);
+                document.addEventListener('dblclick', (e) => {
+                    if(e.target.closest('input, textarea, button, .opt-card, .drawer, .modal, .video-wrapper')) return;
+                    document.body.classList.toggle('ui-stealth');
+                });
+                document.addEventListener('click', () => { App.audio.tryAutoPlay(); });
             },
-
             data: {
                 save: () => {
                     const s = App.state;
@@ -365,11 +584,15 @@
                     localStorage.setItem('theme', s.theme);
                     localStorage.setItem('vidId', s.vidId);
                     localStorage.setItem('vidEnabled', $('#checkVideo').checked);
+                    localStorage.setItem('bgmId', s.bgmId);
+                    localStorage.setItem('isMuted', s.isMuted);
+                    localStorage.setItem('eventTitle', s.eventTitle);
+                    localStorage.setItem('nextLabel', s.nextLabel);
                 }
             },
-
-            canvas: {
-                ctx: null, stars: [], width: 0, height: 0, animId: null,
+            canvas: { 
+                ctx: null, bodies: [], width: 0, height: 0, animId: null,
+                planetColors: [['#3b82f6', '#1d4ed8'], ['#ef4444', '#991b1b'], ['#a855f7', '#6b21a8'], ['#fbbf24', '#b45309']],
                 init() {
                     const cvs = $('#bgCanvas');
                     this.ctx = cvs.getContext('2d');
@@ -383,44 +606,53 @@
                     };
                     window.addEventListener('resize', resize);
                     resize();
-
-                    for(let i=0; i<800; i++) this.stars.push({
-                        x: Math.random() * 2000 - 1000,
-                        y: Math.random() * 2000 - 1000,
-                        z: Math.random() * 1000,
-                        size: Math.random() * 2 + 0.5 
-                    });
+                    for(let i=0; i<600; i++) this.addBody(true);
                     this.loop();
                 },
+                addBody(initParams = false) {
+                    const isPlanet = Math.random() < 0.005; 
+                    const isStar = Math.random() < 0.2; 
+                    const z = initParams ? Math.random() * 2000 : 2000; 
+                    const body = {
+                        x: Math.random() * 4000 - 2000,
+                        y: Math.random() * 4000 - 2000,
+                        z: z,
+                        type: isPlanet ? 2 : (isStar ? 1 : 0),
+                        size: isPlanet ? Math.random() * 40 + 20 : (Math.random() * 2),
+                        color: isPlanet ? this.planetColors[Math.floor(Math.random() * this.planetColors.length)] : null
+                    };
+                    this.bodies.push(body);
+                    return body;
+                },
                 loop() {
-                    const { ctx, width, height, stars } = this;
+                    const { ctx, width, height, bodies } = this;
                     const cx = width / 2;
                     const cy = height / 2;
-                    
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "white";
-                    
-                    stars.forEach(s => {
-                        s.z -= 1.5; 
-                        if(s.z <= 0) {
-                            s.z = 1000;
-                            s.x = Math.random() * 2000 - 1000;
-                            s.y = Math.random() * 2000 - 1000;
+                    ctx.fillStyle = "rgba(15, 23, 42, 0.4)"; 
+                    ctx.fillRect(0, 0, width, height);
+                    for (let i = bodies.length - 1; i >= 0; i--) {
+                        let b = bodies[i];
+                        b.z -= 4; 
+                        if(b.z <= 10) { bodies.splice(i, 1); this.addBody(); continue; }
+                        const scale = 400 / b.z;
+                        const x2d = cx + b.x * scale;
+                        const y2d = cy + b.y * scale;
+                        if(x2d < -100 || x2d > width+100 || y2d < -100 || y2d > height+100) continue;
+                        const s2d = b.size * scale;
+                        const alpha = Math.min(1, (2000 - b.z) / 1000);
+                        ctx.globalAlpha = alpha;
+                        if (b.type === 2) { 
+                            const grad = ctx.createRadialGradient(x2d - s2d*0.3, y2d - s2d*0.3, s2d*0.1, x2d, y2d, s2d);
+                            grad.addColorStop(0, b.color[0]); grad.addColorStop(1, b.color[1]);
+                            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2); ctx.fill();
+                            ctx.shadowBlur = s2d; ctx.shadowColor = b.color[0]; ctx.fill(); ctx.shadowBlur = 0;
+                        } else {
+                            ctx.globalAlpha = alpha * (b.type === 1 ? 1 : 0.5);
+                            ctx.fillStyle = b.type === 1 ? "#ffffff" : "#bdc3c7";
+                            ctx.beginPath(); ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2); ctx.fill();
+                            if(b.type === 1 && b.z < 1000) { ctx.shadowBlur = 10; ctx.shadowColor = "white"; ctx.fill(); ctx.shadowBlur = 0; }
                         }
-                        
-                        const scale = 500 / s.z;
-                        const x2d = cx + s.x * scale;
-                        const y2d = cy + s.y * scale;
-                        const s2d = s.size * scale;
-                        
-                        if(x2d > 0 && x2d < width && y2d > 0 && y2d < height) {
-                            const alpha = Math.min(1, (1000 - s.z) / 500); 
-                            ctx.globalAlpha = alpha;
-                            ctx.beginPath();
-                            ctx.arc(x2d, y2d, s2d, 0, Math.PI * 2);
-                            ctx.fill();
-                        }
-                    });
+                    }
                     this.animId = requestAnimationFrame(() => this.loop());
                 }
             },
@@ -433,15 +665,24 @@
                     if (val < 1) val = 1;
                     if (!$('#checkRepeat').checked && val > App.state.pool.length) { val = Math.max(1, App.state.pool.length); }
                     input.value = val;
-                    App.ui.updatePreview();
+                    App.ui.syncCount('bottom');
                 },
                 setCount: (n) => {
                     const input = $('#inpCount');
-                    if (n === 'all') { input.value = Math.max(1, App.state.pool.length); } else { input.value = n; }
-                    App.ui.updatePreview();
+                    const chips = $$('.chip');
+                    chips.forEach(c => c.classList.remove('active-chip'));
+                    if (n === 'all') { 
+                        input.value = Math.max(1, App.state.pool.length); 
+                        if(chips[1]) chips[1].classList.add('active-chip');
+                    } else { 
+                        input.value = n; 
+                        if(n===1 && chips[0]) chips[0].classList.add('active-chip');
+                    }
+                    App.ui.syncCount('bottom');
                 },
-
                 start: async () => {
+                    if(document.body.classList.contains('ui-stealth') || $('.overlay.open')) return;
+                    
                     const s = App.state;
                     const count = parseInt($('#inpCount').value) || 1;
                     const isRepeat = $('#checkRepeat').checked;
@@ -465,20 +706,19 @@
                     }
                     s.batches.push(winners);
                     
-                    const prize = $('#inpPrize').value;
+                    const prize = $('#inpPrize').value || 'Lucky Prize';
                     s.history.unshift({ t: new Date().toLocaleTimeString(), p: prize, n: winners.join(', ') });
                     if(s.history.length > 50) s.history.pop();
                     
                     App.data.save();
                     App.ui.refreshInfo();
                     $('#txtPool').value = s.pool.join('\n');
-
-                    if($('#checkVideo').checked) { 
-                        await App.video.play(); 
-                    }
+                    
+                    await App.video.smartPlay(); 
                     App.ui.showResult(winners, prize);
                 },
                 undo: () => {
+                    if(document.body.classList.contains('ui-stealth')) return;
                     const s = App.state;
                     if(s.batches.length === 0) return App.ui.toast('没有可撤销的记录');
                     if(!confirm('确定撤销上一轮？')) return;
@@ -492,9 +732,10 @@
                     $('#txtPool').value = s.pool.join('\n');
                     App.ui.refreshInfo();
                     App.ui.toast('已撤销');
-                    $('#stage').innerHTML = `<div id="placeholder" class="placeholder ready">READY</div>`;
+                    $('#stage').innerHTML = ""; 
                     App.ui.updatePreview();
                     App.ui.renderHistory();
+                    App.ui.resetStealth();
                 },
                 clearRemain: () => { if(confirm('清空待抽池？')) { App.logic.updatePool(''); $('#txtPool').value=''; } },
                 updatePool: (txt) => {
@@ -503,17 +744,20 @@
                      App.ui.refreshInfo();
                 },
                 resetAll: () => {
-                    if(confirm('重置数据？将自动生成 1-35 的名单。')) {
-                        App.state.pool = Array.from({length: 35}, (_, i) => String(i + 1));
+                    const total = App.state.pool.length + App.state.drawn.length;
+                    if(confirm(`确定重置所有数据？\n将把所有已中奖名单 (${App.state.drawn.length}人) 放回池子。\n重置后共 ${total} 人。`)) {
+                        App.state.pool = [...App.state.pool, ...App.state.drawn];
                         App.state.drawn = [];
                         App.state.batches = [];
+
                         App.data.save();
                         $('#txtPool').value = App.state.pool.join('\n');
                         App.ui.refreshInfo();
                         App.ui.renderHistory();
-                        App.ui.toast('已重置 (1-35)');
-                        $('#stage').innerHTML = `<div id="placeholder" class="placeholder ready">READY</div>`;
+                        App.ui.toast('已全部重置');
+                        $('#stage').innerHTML = ""; 
                         App.ui.updatePreview();
+                        App.ui.resetStealth();
                     }
                 },
                 clearHistory: () => { if(confirm('清空记录？')) { App.state.history=[]; App.data.save(); App.ui.renderHistory(); } }
@@ -525,111 +769,352 @@
                     const total = s.pool.length + s.drawn.length;
                     $('#labelTotal').innerText = `${s.pool.length}/${total}`;
                     $('#countRemain').innerText = s.pool.length;
-                    $('#countDrawn').innerText = s.drawn.length;
-                    $('#listDrawn').innerHTML = s.drawn.map(n => `<div style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1)">${n}</div>`).join('');
+                    $('#countHistoryTotal').innerText = s.drawn.length; 
                 },
-                updatePreview: () => {
-                    const ph = $('#placeholder');
-                    if(ph && !$('#stage .result-box')) {
-                        const txt = $('#inpPrize').value + " " + $('#inpCount').value + "人";
-                        ph.className = 'placeholder ready';
-                        ph.innerHTML = `<div style="font-size:1.2rem; opacity:0.6; margin-bottom:10px">准备抽取</div>${txt}`;
+                autoResizeTitle: (el) => {
+                    el.style.height = 'auto'; 
+                    el.style.height = el.scrollHeight + 'px';
+                },
+                updateTitle: (val) => {
+                    App.state.eventTitle = val;
+                    if($('#inpMainTitle')) {
+                        $('#inpMainTitle').value = val;
+                        if($('#inpMainTitle') !== document.activeElement) App.ui.autoResizeTitle($('#inpMainTitle'));
+                    }
+                    if($('#inpSetTitle')) $('#inpSetTitle').value = val;
+                    App.data.save();
+                },
+                updateNextLabel: (val) => {
+                    App.state.nextLabel = val;
+                    App.data.save();
+                },
+                syncPrize: (source) => {
+                    if (source === 'bottom') {
+                        const topInp = $('#stage-inp-prize');
+                        const bottomInp = $('#inpPrize');
+                        if(topInp) topInp.value = bottomInp.value;
+                    } else if (source === 'top') {
+                        const topInp = $('#stage-inp-prize');
+                        const bottomInp = $('#inpPrize');
+                        if(bottomInp) bottomInp.value = topInp.value;
                     }
                 },
+                syncCount: (source) => {
+                    const topInp = $('#stage-inp-count');
+                    const bottomInp = $('#inpCount');
+                    if (source === 'bottom') {
+                        if(topInp) topInp.value = bottomInp.value;
+                    } else if (source === 'top') {
+                        if(bottomInp) {
+                            let val = parseInt(topInp.value) || 1;
+                            if(val < 1) val = 1;
+                            topInp.value = val;
+                            bottomInp.value = val;
+                        }
+                    }
+                },
+                updatePreview: () => {
+                    const stage = $('#stage');
+                    if(stage.querySelector('.result-box') || stage.querySelector('.shock-container')) return;
+                    let setupDiv = $('#stage-setup-area');
+                    if (!setupDiv) {
+                        stage.innerHTML = `
+                            <div id="stage-setup-area" class="placeholder ready">
+                                <input type="text" id="stage-inp-label" value="${App.state.nextLabel}" spellcheck="false" oninput="App.ui.updateNextLabel(this.value)">
+                                <input type="text" id="stage-inp-prize" value="${$('#inpPrize').value}" spellcheck="false" oninput="App.ui.syncPrize('top')">
+                                <div class="stage-count-wrapper" id="stage-count-wrapper">
+                                    <span>×</span>
+                                    <input type="number" id="stage-inp-count" value="${$('#inpCount').value}" min="1" oninput="App.ui.syncCount('top')">
+                                </div>
+                            </div>`;
+                        
+                        const wrapper = $('#stage-count-wrapper');
+                        wrapper.addEventListener('wheel', (e) => {
+                            e.preventDefault();
+                            const delta = e.deltaY > 0 ? -1 : 1;
+                            App.logic.adjustCount(delta);
+                        });
+                    } else {
+                        const topInpP = $('#stage-inp-prize');
+                        if (document.activeElement !== topInpP) topInpP.value = $('#inpPrize').value;
+                        
+                        const topInpC = $('#stage-inp-count');
+                        if (document.activeElement !== topInpC) topInpC.value = $('#inpCount').value;
+                    }
+                },
+                resetStealth: () => { document.body.classList.remove('ui-stealth'); },
+                toggleFullScreen: () => {
+                    if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(e => {}); } 
+                    else if (document.exitFullscreen) { document.exitFullscreen(); }
+                },
+                updateFSIcon: () => {
+                    const isFS = !!document.fullscreenElement;
+                     const icon = $('#iconFS');
+                     if(icon) icon.innerText = isFS ? 'fullscreen_exit' : 'fullscreen';
+                },
+                runShockingAnimation: () => new Promise(resolve => {
+                    const st = $('#stage');
+                    st.innerHTML = '<div class="shock-container"><div class="shock-scanline"></div><div id="shockText" class="shock-text">LUCKY</div></div>';
+                    const pool = App.state.pool.length > 0 ? App.state.pool : ['Wait...', 'Galaxy', 'Star', 'Lucky', 'Winner'];
+                    const el = $('#shockText');
+                    let startTime = null;
+                    const duration = 2200; 
+                    function step(timestamp) {
+                        if (!startTime) startTime = timestamp;
+                        const progress = timestamp - startTime;
+                        if (progress % 3 === 0) { el.innerText = pool[Math.floor(Math.random() * pool.length)]; }
+                        if (progress < duration) { requestAnimationFrame(step); } else { resolve(); }
+                    }
+                    requestAnimationFrame(step);
+                }),
                 showResult: (list, prize) => {
+                    App.ui.resetStealth();
                     const st = $('#stage');
                     st.innerHTML = ''; 
+                    let fontSize;
+                    if (list.length === 1) fontSize = 'min(20vw, 40vh)'; 
+                    else if (list.length <= 4) fontSize = 'min(14vw, 25vh)';
+                    else if (list.length <= 8) fontSize = 'min(10vw, 15vh)';
+                    else if (list.length <= 15) fontSize = 'min(6vw, 10vh)';
+                    else if (list.length <= 32) fontSize = 'min(5vw, 8vh)';
+                    else fontSize = 'min(3vw, 5vh)';
+                    let html;
                     if (list.length === 1) {
-                         st.innerHTML = `<div class="result-box"><div class="winner-grid-wrapper" style="justify-content:center"><div class="prize-tag">${prize}</div><div class="winner-single">${list[0]}</div></div></div>`;
-                         return;
-                    } 
-                    let layoutClass = 'layout-flex';
-                    let fontSize = '2.5rem';
-                    if (list.length <= 4) fontSize = 'clamp(4rem, 12vw, 8rem)'; 
-                    else if (list.length <= 8) fontSize = 'clamp(3rem, 8vw, 5rem)';
-                    else { layoutClass = 'layout-grid'; fontSize = list.length > 30 ? '2rem' : '2.5rem'; }
-
-                    const html = `
-                        <div class="result-box">
+                         html = `
+                         <div class="result-box">
                             <div class="winner-grid-wrapper">
-                                <div class="prize-tag">${prize} (共${list.length}人)</div>
-                                <div class="layout-engine ${layoutClass}">
-                                    ${list.map((n,i) => `<div class="winner-item" style="font-size:${fontSize}; animation-delay:${i*0.04}s">${n}</div>`).join('')}
-                                </div>
+                                <div class="prize-tag">${prize}</div>
+                                <div class="winner-single" style="font-size:${fontSize}">${list[0]}</div>
                             </div>
-                        </div>`;
+                         </div>`;
+                    } else {
+                        html = `
+                            <div class="result-box">
+                                <div class="winner-grid-wrapper">
+                                    <div class="prize-tag">${prize} (共${list.length}人)</div>
+                                    <div class="layout-engine">
+                                        ${list.map((n,i) => `<div class="winner-item" style="font-size:${fontSize}; animation-delay:${i*0.04}s">${n}</div>`).join('')}
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
                     st.innerHTML = html;
                     App.ui.renderHistory();
                 },
                 renderHistory: () => {
                     const h = App.state.history;
                     const el = $('#listHistory');
-                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:50px">暂无中奖记录</div>'; return; }
-                    el.innerHTML = h.map(i => `<div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;"><div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between"><span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span></div><div style="margin-top:5px; font-size:0.9rem; line-height:1.4; color:#e2e8f0">${i.n}</div></div>`).join('');
+                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:30px; font-family:var(--font-main)">暂无荣誉记录</div>'; return; }
+                    el.innerHTML = h.map(i => `
+                        <div class="history-item">
+                            <div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between; margin-bottom:6px; font-family:var(--font-num)">
+                                <span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span>
+                            </div>
+                            <div style="font-size:0.95rem; line-height:1.5; color:#cbd5e1; font-family:var(--font-main)">${i.n}</div>
+                        </div>`).join('');
                 },
                 toast: (msg) => { const t=$('#toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2000); },
                 openModal: (id) => { $(`#overlay_${id}`).classList.add('open'); if(id==='settings') App.ui.renderSettings(); },
                 openDrawer: (id) => $(`#overlay_${id}`).classList.add('open'),
                 closeAll: () => $$('.overlay').forEach(el => el.classList.remove('open')),
-                
                 applyTheme: (key) => {
                     const t = App.themes[key]; App.state.theme = key;
                     const r = document.documentElement.style;
                     r.setProperty('--accent', t.c); r.setProperty('--accent-glow', `0 0 35px ${t.c}cc`);
                     r.setProperty('--grad-txt', `linear-gradient(135deg, white 0%, ${t.g2} 60%, ${t.c} 100%)`);
-                    $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 100%)`;
+                    $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 120%)`;
                     App.data.save(); if($('#gridThemes').innerHTML) App.ui.renderSettings();
                 },
                 renderSettings: async () => {
-                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div>${v.name}</div></div>`).join('');
-                    const dbVids = await DB.getAll();
-                    const all = [{id:'default',name:'默认',src:'load.mp4'}, {id:'v2',name:'备用',src:'load2.mp4'}, ...dbVids];
-                    $('#gridVideos').innerHTML = all.map(v => {
+                    if($('#inpSetTitle')) $('#inpSetTitle').value = App.state.eventTitle;
+
+                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div style="font-family:var(--font-main)">${v.name}</div></div>`).join('');
+                    
+                    const dbVids = App.video.userVids || [];
+                    const allVids = [{id:'default',name:'默认视频',src:'load.mp4'}, {id:'v2',name:'备用视频',src:'load2.mp4'}, ...dbVids];
+                    
+                    $('#gridVideos').innerHTML = allVids.map(v => {
                         const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
-                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed"><span class="material-icons" style="font-size:2rem">add_circle</span><div>上传</div></div>`;
+                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem; font-family:var(--font-main)">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
+                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="material-icons" style="font-size:2rem">add_circle_outline</span><div style="font-family:var(--font-main)">上传MP4</div></div>`;
                     $$('.opt-card video').forEach(v => { v.parentElement.parentElement.onmouseenter = () => v.play(); v.parentElement.parentElement.onmouseleave = () => v.pause(); });
+                    
+                    const dbAuds = await DB.getAll('audios');
+                    const allAuds = [{id:'bgm1',name:'BGM 1',src:'bgm1.mp3'}, {id:'bgm2',name:'BGM 2',src:'bgm2.mp3'}, {id:'bgm3',name:'BGM 3',src:'bgm3.mp3'}, ...dbAuds];
+                    $('#gridMusic').innerHTML = allAuds.map(a => {
+                        return `<div class="opt-card ${App.state.bgmId===a.id?'active':''}" onclick="App.audio.select('${a.id}')"><div class="music-disc"><span class="material-icons">music_note</span></div><div style="font-size:0.9rem; font-family:var(--font-main)">${a.name}</div>${a.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.audio.del('${a.id}')">删除</div>`:''}</div>`
+                    }).join('') + `<div class="opt-card" onclick="$('#fileAud').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="material-icons" style="font-size:2rem">library_music</span><div style="font-family:var(--font-main)">上传MP3</div></div>`;
                 }
             },
-
+            audio: {
+                userAuds: [],
+                hasInteraction: false,
+                init: async () => {
+                    App.audio.userAuds = await DB.getAll('audios');
+                    App.audio.updateIcon();
+                    App.audio.loadCurrent();
+                },
+                tryAutoPlay: () => {
+                    if (App.audio.hasInteraction) return; 
+                    App.audio.hasInteraction = true;
+                    if (!App.state.isMuted) {
+                        $('#bgAudio').play().catch(e => console.log('Autoplay deferred waiting for deeper interaction'));
+                    }
+                },
+                toggle: () => {
+                    const audio = $('#bgAudio');
+                    App.state.isMuted = !App.state.isMuted;
+                    App.data.save();
+                    if (App.state.isMuted) audio.pause();
+                    else audio.play().catch(e => App.ui.toast("请点击页面任意位置以启用音频"));
+                    App.audio.updateIcon();
+                },
+                updateIcon: () => {
+                   const btn = $('#btnMusic');
+                   const icon = btn.querySelector('span');
+                   if(App.state.isMuted) {
+                       icon.innerText = 'music_off';
+                       btn.classList.add('music-muted');
+                   } else {
+                       icon.innerText = 'music_note';
+                       btn.classList.remove('music-muted');
+                   }
+                },
+                loadCurrent: () => {
+                    const id = App.state.bgmId;
+                    const audio = $('#bgAudio');
+                    let src = '';
+                    const dbItem = App.audio.userAuds.find(i => i.id === id);
+                    if(dbItem) src = URL.createObjectURL(dbItem.blob);
+                    else src = id + '.mp3';
+                    
+                    audio.src = src;
+                    audio.volume = 0.5;
+                    if (!App.state.isMuted && App.audio.hasInteraction) audio.play().catch(e=>{});
+                },
+                select: (id) => {
+                    App.state.bgmId = id;
+                    App.data.save();
+                    App.audio.loadCurrent();
+                    App.ui.renderSettings();
+                },
+                upload: async (input) => {
+                    if(input.files[0]) {
+                        const file = input.files[0];
+                        input.value = '';
+                        await DB.put('audios', { id: 'aud_'+Date.now(), name: file.name.replace('.mp3',''), blob: file });
+                        App.audio.userAuds = await DB.getAll('audios');
+                        App.ui.renderSettings();
+                        App.ui.toast('音乐上传成功');
+                    }
+                },
+                del: async (id) => {
+                    await DB.del('audios', id);
+                    App.audio.userAuds = await DB.getAll('audios');
+                    if(App.state.bgmId === id) { App.state.bgmId = 'bgm1'; App.audio.loadCurrent(); }
+                    App.ui.renderSettings();
+                }
+            },
             video: {
                 videoCache: {},
                 userVids: [],
-
                 preload: async () => {
-                    App.video.userVids = await DB.getAll();
+                    App.video.userVids = await DB.getAll('videos');
                     const vids = [{id:'default', src:'load.mp4'}, {id:'v2', src:'load2.mp4'}];
                     vids.forEach(v => {
                         fetch(v.src).then(r => r.blob()).then(blob => {
                             App.video.videoCache[v.id] = URL.createObjectURL(blob);
-                            console.log(`[Video] ${v.id} preloaded.`);
-                        }).catch(e => console.log(`[Video] Failed to preload ${v.id}`, e));
+                        }).catch(e => {});
                     });
                 },
+                smartPlay: () => new Promise(resolve => {
+                    if (!$('#checkVideo').checked) return resolve();
+                    
+                    const bgAudio = $('#bgAudio');
+                    const originalVol = bgAudio.volume;
+                    if(!bgAudio.paused) { bgAudio.volume = originalVol * 0.3; }
 
-                play: () => new Promise(resolve => {
                     const currentId = App.state.vidId;
                     let src = null;
                     const userVid = App.video.userVids.find(x => x.id === currentId);
                     if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
                     else if (App.video.videoCache[currentId]) { src = App.video.videoCache[currentId]; }
+                    else if (currentId === 'default') { src = 'load.mp4'; } 
+                    else if (currentId === 'v2') { src = 'load2.mp4'; }
 
-                    if (!src) { App.ui.toast("视频未就绪，跳过动画"); return resolve(); }
+                    if (!src) return App.ui.runShockingAnimation().then(resolve);
+                    
+                    const v = $('#mainVideo'); 
+                    const vl = $('#videoLayer');
+                    v.src = src; v.muted = false; v.currentTime = 0;
+                    
+                    const cleanup = () => {
+                        v.oncanplay = null; v.onplaying = null; v.onended = null; v.onerror = null;
+                        clearTimeout(timeoutFallback);
+                        vl.classList.remove('active');
+                        bgAudio.volume = originalVol;
+                    };
 
-                    const v = $('#mainVideo'); const vl = $('#videoLayer');
-                    v.src = src; v.muted = false; v.currentTime = 0; vl.classList.add('active');
-                    const end = () => { vl.classList.remove('active'); v.pause(); resolve(); };
-                    v.onended = end; v.onerror = end; v.play().catch(end);
+                    let hasStarted = false;
+                    const timeoutFallback = setTimeout(() => {
+                        if (!hasStarted) {
+                            cleanup();
+                            v.pause(); v.src = "";
+                            App.ui.runShockingAnimation().then(resolve);
+                        }
+                    }, 2500); 
+
+                    const onPlayStart = () => {
+                        if (hasStarted) return;
+                        hasStarted = true;
+                        clearTimeout(timeoutFallback);
+                        vl.classList.add('active');
+                    };
+                    
+                    v.oncanplay = onPlayStart;
+                    v.onplaying = onPlayStart;
+                    v.onended = () => {
+                        cleanup();
+                        v.pause();
+                        resolve();
+                    };
+                    
+                    v.onerror = () => {
+                        cleanup();
+                        App.ui.runShockingAnimation().then(resolve);
+                    };
+                    v.play().catch(e => {
+                        cleanup();
+                        App.ui.runShockingAnimation().then(resolve);
+                    });
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
-                upload: async (input) => { if(input.files[0]) { await DB.put({ id: 'u_'+Date.now(), name: input.files[0].name, blob: input.files[0] }); await App.video.preload(); App.ui.renderSettings(); App.ui.toast('上传成功'); } },
-                loadList: async () => { App.video.userVids = await DB.getAll(); },
-                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换'); },
-                del: async (id) => { await DB.del(id); await App.video.preload(); App.state.vidId='default'; App.ui.renderSettings(); }
+                upload: async (input) => { 
+                    if(!input.files[0]) return;
+                    const file = input.files[0];
+                    input.value = ''; 
+                    App.ui.toast("处理视频中...");
+                    try {
+                        await DB.put('videos', { id: 'u_'+Date.now(), name: file.name, blob: file });
+                        await App.video.preload(); 
+                        App.ui.renderSettings(); 
+                        App.ui.toast('视频上传成功'); 
+                    } catch(e) {
+                         App.ui.toast('上传失败，请重试');
+                         console.error(e);
+                    }
+                },
+                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换视频'); },
+                del: async (id) => { 
+                    await DB.del('videos', id); 
+                    await App.video.preload(); 
+                    if(App.state.vidId === id) { App.state.vidId='default'; }
+                    App.ui.renderSettings(); 
+                }
             }
         };
-
-        window.onload = async () => { await App.init(); };
+        window.onload = async () => { await App.init(); xfix(); };
+        function xfix() { document.addEventListener('touchstart', function(){}, {passive: false}); }
     </script>
 </body>
 </html>
