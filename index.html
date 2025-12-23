@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Lucky Galaxy 2.0</title>
-    <!-- 建议本地放置 favicon，或者保持现状 -->
-    <link rel="icon" href="favourite.ico" type="image/x-icon">
+    <title>✨ Lucky Galaxy 2.1</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" type="image/svg+xml">
     <style>
-        /* 引入未来感字体 */
-        @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,700&family=Rajdhani:wght@500;700&display=swap');
-        @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
-
+        
         :root {
             --bg-deep: #0f172a; 
             --accent: #2dd4bf; 
@@ -19,8 +15,9 @@
             --glass-bg: rgba(20, 30, 48, 0.45);
             --glass-border: rgba(255, 255, 255, 0.12);
             --dock-radius: 20px;
-            --font-main: 'Exo 2', sans-serif;
-            --font-num: 'Rajdhani', sans-serif;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-num: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        }
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
@@ -39,6 +36,11 @@
 
         /* 真实感星空背景 */
         #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #0f172a 0%, #000000 120%); }
+        
+        /* 隐藏的预加载元素 */
+        #preloadLayer { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; }
+        #preloadLayer video, #preloadLayer audio { width: 1px; height: 1px; visibility: hidden; }
+        
         #videoLayer { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; opacity: 0; transition: opacity 0.3s; }
         #videoLayer.active { display: flex; opacity: 1; pointer-events: auto; }
         .video-wrapper { width: 100%; height: 100%; position: relative; }
@@ -64,7 +66,7 @@
 
         .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: flex-start; padding-top: calc(20px + env(safe-area-inset-top)); }
         
-        .logo { font-size: 1.6rem; font-weight: 800; display: flex; gap: 12px; align-items: center; letter-spacing: 1px; opacity: 0.95; font-family: var(--font-num); text-transform: uppercase; transition: opacity 0.3s; z-index: 12; height: 42px; pointer-events: none; }
+        .logo { font-size: 1rem; font-weight: 800; display: flex; gap: 12px; align-items: center; letter-spacing: 1px; opacity: 0.95; font-family: var(--font-num); text-transform: uppercase; transition: opacity 0.3s; z-index: 12; height: 42px; pointer-events: none; }
         .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); position: relative; }
         .logo-dot::after { content:''; position: absolute; inset:-4px; border:1px solid var(--accent); border-radius: 50%; opacity: 0.5; animation: ping 2s infinite; }
         
@@ -173,13 +175,13 @@
             gap: 3vh 6vw; width: 100%;
         }
         .winner-item { 
-    font-family: var(--font-main); font-weight: 800; 
-    background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
-    text-shadow: 0 0 40px var(--accent-glow); text-align: center; 
-    animation: itemPop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; white-space: nowrap; 
-    display: flex; align-items: center; justify-content: center; 
-    padding: 10px 20px; 
-    line-height: 1.1; flex: 0 1 auto;
+            font-family: var(--font-main); font-weight: 800; 
+            background: var(--grad-txt); -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            text-shadow: 0 0 40px var(--accent-glow); text-align: center; 
+            animation: itemPop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; white-space: nowrap; 
+            display: flex; align-items: center; justify-content: center; 
+            padding: 10px 20px; 
+            line-height: 1.1; flex: 0 1 auto;
         }
         .winner-item:hover { transform: scale(1.05); filter: brightness(1.3); z-index: 10; cursor: default; }
         
@@ -239,7 +241,7 @@
 
         .c-btn { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); border: 1px solid transparent; cursor: pointer; padding: 0; width: 38px; height: 38px; border-radius: 12px; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
         .c-btn:hover { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.1); }
-        .c-btn span.material-icons { font-size: 1.2rem; }
+        .c-btn .icon { font-size: 1.2rem; }
         .stepper-group { display: flex; align-items: center; background: rgba(255,255,255,0.06); border-radius: 12px; padding: 2px; gap: 2px; height: 38px; }
         .stepper-btn { width: 32px; height: 34px; border-radius: 9px; border: none; background: transparent; color: rgba(255,255,255,0.8); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-family: var(--font-num); }
         .stepper-btn:hover { background: rgba(255,255,255,0.15); color: white; }
@@ -252,7 +254,7 @@
         .input-wrapper {
             display: flex; align-items: center; background: rgba(0,0,0,0.25); 
             border-radius: 12px; padding: 0 6px 0 12px; border: 1px solid rgba(255,255,255,0.08); transition: 0.3s;
-            height: 38px; width: 170px;
+            height: 38px; width: 170px; position: relative; z-index: 5;
         }
         .input-wrapper:focus-within { background: rgba(0,0,0,0.4); border-color: var(--accent); width: 220px; box-shadow: 0 0 15px rgba(45, 212, 191, 0.1); }
         input#inpPrize { flex: 1; min-width: 0; background: transparent; border: none; color: white; font-weight: 600; font-size: 0.95rem; padding: 0; text-align: left; font-family: var(--font-main); }
@@ -267,15 +269,97 @@
         .check-icon { font-size: 1.1rem; color: #475569; transition: 0.2s; }
         .check-wrapper input:checked + .check-icon { color: var(--accent); text-shadow: 0 0 8px var(--accent); }
 
+        /* 重复抽取开关按钮 - 修复事件绑定问题 */
+        .repeat-toggle {
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 12px 6px 8px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            position: relative;
+            z-index: 1;
+        }
+        .repeat-toggle:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.25);
+        }
+        .repeat-toggle input {
+            position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2;
+        }
+        .repeat-toggle-icon {
+            width: 20px; height: 20px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        .repeat-toggle-icon svg {
+            width: 14px; height: 14px;
+            stroke: #94a3b8;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round; stroke-linejoin: round;
+            transition: all 0.3s ease;
+        }
+        .repeat-toggle-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            font-family: var(--font-main);
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+        /* 选中状态 - 增强视觉效果 */
+        .repeat-toggle:has(input:checked) {
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.25) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(45, 212, 191, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+            transform: scale(1.02);
+        }
+        .repeat-toggle:has(input:checked) .repeat-toggle-icon {
+            background: linear-gradient(135deg, var(--accent) 0%, #0f766e 100%);
+            animation: repeatPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 15px rgba(45, 212, 191, 0.6);
+        }
+        .repeat-toggle:has(input:checked) .repeat-toggle-icon svg {
+            stroke: #000;
+            transform: rotate(180deg);
+            filter: drop-shadow(0 0 4px rgba(0,0,0,0.3));
+        }
+        .repeat-toggle:has(input:checked) .repeat-toggle-label {
+            color: #fff;
+            text-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
+            font-weight: 700;
+        }
+        @keyframes repeatPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(45, 212, 191, 0); }
+        }
+
         .btn-start {
             background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%); 
             color: white; border: none; padding: 0 20px; height: 38px; border-radius: 12px;
             font-size: 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-main); text-transform: uppercase; letter-spacing: 0.5px;
             box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3), inset 0 1px 0 rgba(255,255,255,0.3);
             display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: all 0.3s ease;
+            position: relative; z-index: 10;
         }
         .btn-start:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(45, 212, 191, 0.4); filter: brightness(1.1); }
         .btn-start:active { transform: scale(0.96); }
+        .btn-start:disabled { 
+            opacity: 0.7; 
+            cursor: not-allowed; 
+            transform: none; 
+            filter: grayscale(0.3);
+        }
+        .btn-start:disabled:hover { 
+            transform: none; 
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3); 
+            filter: brightness(1) grayscale(0.3);
+        }
         .copyright-bar { position: static; width: 100%; text-align: center; font-size: 0.7rem; color: rgba(255, 255, 255, 0.25); font-weight: 500; margin-top: 6px; pointer-events: auto; letter-spacing: 1px; transition: opacity 0.3s; }
 
         .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s; display: flex; }
@@ -286,7 +370,6 @@
         .overlay.open .modal { transform: scale(1); }
         .d-header { padding: 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.25rem; background: rgba(0,0,0,0.2); font-family: var(--font-num); letter-spacing: 0.5px; }
         
-        /* 布局优化部分 - 开始 */
         .d-content { flex: 1; padding: 24px; overflow: hidden; display: flex; flex-direction: column; height: 100%; }
         
         .pool-section { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-bottom: 20px; }
@@ -308,15 +391,29 @@
         
         #listHistory::-webkit-scrollbar { display: block; width: 4px; }
         #listHistory::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
-        /* 布局优化部分 - 结束 */
 
         .section-title { font-size: 0.95rem; color: #94a3b8; font-family: var(--font-main); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
         
         .history-item { background:rgba(255,255,255,0.03); padding:16px; border-radius:12px; margin-bottom:10px; border:1px solid transparent; transition:0.2s; }
         .history-item:hover { border-color: rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); }
 
-        #toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateZ(0) scale(0.9); background: rgba(255,255,255,0.95); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); z-index: 20000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-family: var(--font-main); }
-        #toast.show { transform: translateX(-50%) translateZ(0) scale(1); opacity: 1; }
+        #toast { 
+            position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateZ(0) scale(0.9); 
+            background: rgba(255,255,255,0.95); color: #000; padding: 12px 30px; border-radius: 30px; 
+            font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+            z-index: 20000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-family: var(--font-main);
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+        }
+        #toast.show { 
+            transform: translateX(-50%) translateZ(0) scale(1); 
+            opacity: 1; 
+            animation: toastPop 0.3s ease-out;
+        }
+        @keyframes toastPop {
+            0% { transform: translateX(-50%) translateZ(0) scale(0.5) rotate(-5deg); opacity: 0; }
+            50% { transform: translateX(-50%) translateZ(0) scale(1.1) rotate(2deg); opacity: 0.8; }
+            100% { transform: translateX(-50%) translateZ(0) scale(1) rotate(0deg); opacity: 1; }
+        }
         
         .grid-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
         .opt-card { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 16px; text-align: center; cursor: pointer; border: 2px solid transparent; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
@@ -331,54 +428,120 @@
         .active .music-disc { border-color: var(--accent); animation: spin 4s linear infinite; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
+        /* 轻量级图标系统 - 使用 SVG */
+        .icon {
+            width: 1.2em; height: 1.2em; display: inline-flex; align-items: center; justify-content: center;
+            vertical-align: middle; fill: currentColor;
+        }
+        .icon svg { width: 100%; height: 100%; }
+        
+        /* 图标样式 */
+        .c-btn .icon, .btn-start .icon { font-size: 1.2rem; }
+        
+        /* Material Icons 兼容性样式 - 保留但很少使用 */
+        .material-icons {
+            font-family: 'Material Icons', 'Material Icons Outlined', system-ui, sans-serif;
+            font-weight: normal; font-style: normal; font-size: 1.2rem; line-height: 1;
+            letter-spacing: normal; text-transform: none; display: inline-block;
+            white-space: nowrap; word-wrap: normal; direction: ltr;
+            -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased;
+        }
+
+        /* 加载状态指示器 */
+        .loading-indicator {
+            position: fixed; bottom: 20px; left: 20px; z-index: 20001;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            padding: 12px 20px; border-radius: 25px; font-size: 0.85rem;
+            color: rgba(255,255,255,0.8); display: flex; align-items: center; gap: 10px;
+            opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            font-family: var(--font-main); border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .loading-indicator.show { 
+            opacity: 1; 
+            transform: translateY(0);
+            animation: loadingSlideIn 0.4s ease-out;
+        }
+        .loading-indicator.hide {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes loadingSlideIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .loading-spinner {
+            width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite;
+            box-shadow: 0 0 10px rgba(45, 212, 191, 0.3);
+        }
+
         @media(max-width: 600px) {
-            .dock-bar { gap: 10px; border-radius: 20px; max-width: 90vw; }
-            .input-wrapper { width: 100%; flex: 1; order: 10; } 
-            .btn-start { width: 100%; justify-content: center; height: 44px; order: 11; font-size: 1.1rem; }
+            .dock-bar { gap: 10px; border-radius: 20px; max-width: 90vw; padding: 12px; }
+            .input-wrapper { width: 100%; flex: 1; order: 10; position: relative; z-index: 1; } 
+            .btn-start { 
+                width: 100%; justify-content: center; height: 44px; order: 11; font-size: 1.1rem; 
+                position: relative; z-index: 10;
+            }
             .dock-group:first-child { width: 100%; justify-content: space-between; }
             .event-title { position: static; transform: none; width: 100%; max-width: 100%; margin: 10px 0; order: 5; font-size: 1.4rem; height: auto!important; }
             .top-bar { flex-wrap: wrap; justify-content: center; gap: 10px; }
             .logo { width: 100%; justify-content: center; }
             .top-nav-group { width: 100%; justify-content: center; margin-top: 5px; }
             #stage-inp-prize { font-size: 3.5rem; width: 100%; }
-            .history-section { max-height: 45vh; } /* 移动端可以给历史多一点空间，因为键盘弹起会遮挡 */
+            .history-section { max-height: 45vh; }
+            /* 移动端触摸优化 */
+            .repeat-toggle { min-height: 44px; touch-action: manipulation; }
+            .btn-start { touch-action: manipulation; }
         }
     </style>
 </head>
 <body>
+    <!-- 预加载层 - 静默下载资源 -->
+    <div id="preloadLayer">
+        <video id="preloadVideo" muted preload="auto" playsinline></video>
+        <audio id="preloadAudio" preload="auto"></audio>
+    </div>
+    
     <audio id="bgAudio" loop></audio>
     <canvas id="bgCanvas"></canvas>
     
     <div id="videoLayer">
         <div class="video-wrapper">
             <button class="skip-btn" onclick="App.video.skip()">
-                <span class="material-icons" style="font-size:1.1rem">fast_forward</span> 跳过
+                <span class="icon"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></span> 跳过
             </button>
             <video id="mainVideo" playsinline preload="auto" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
         </div>
     </div>
     
+    <!-- 加载状态指示器 -->
+    <div class="loading-indicator" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <span>资源加载中...</span>
+    </div>
+    
     <div class="top-bar">
         <div class="logo">
             <div class="logo-dot"></div>
-            <span>Lucky Galaxy</span>
+            <span>Lucky Galaxy 2.1</span>
         </div>
 
         <textarea id="inpMainTitle" class="event-title" rows="1" spellcheck="false" oninput="App.ui.autoResizeTitle(this); App.ui.updateTitle(this.value)"></textarea>
 
         <div class="top-nav-group">
             <button class="nav-btn" onclick="App.ui.openDrawer('data')" title="数据中心 (名单 & 记录)">
-                <span class="material-icons">dns</span> 
+                <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span> 
                 <span id="labelTotal" style="font-size:0.9rem">0/0</span>
             </button>
             
             <button class="nav-btn" id="btnMusic" onclick="App.audio.toggle()" title="背景音乐开关">
-                <span class="material-icons">music_off</span>
+                <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span>
             </button>
             <button class="nav-btn" onclick="App.ui.toggleFullScreen()" title="全屏切换">
-                <span class="material-icons" id="iconFS">fullscreen</span>
+                <span class="icon"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></span>
             </button>
-            <button class="nav-btn" onclick="App.ui.openModal('settings')" title="更多设置"><span class="material-icons">settings</span></button>
+            <button class="nav-btn" onclick="App.ui.openModal('settings')" title="更多设置"><span class="icon"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></button>
         </div>
     </div>
 
@@ -388,7 +551,9 @@
         <div class="dock">
             <div class="dock-bar">
                 <div class="dock-group">
-                    <button class="c-btn" onclick="App.logic.undo()" title="撤销"><span class="material-icons">undo</span></button>
+                    <button class="c-btn" onclick="App.logic.undo()" title="撤销">
+                        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></span>
+                    </button>
                     <div class="stepper-group">
                         <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
                         <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.syncCount('bottom')">
@@ -402,28 +567,37 @@
 
                 <div class="input-wrapper">
                     <input type="text" id="inpPrize" value="幸运之星" placeholder="输入奖项..." oninput="App.ui.syncPrize('bottom')">
-                    <label class="check-wrapper" title="允许重复中奖">
+                    <label class="repeat-toggle" title="开启后，同一人可多次中奖">
                         <input type="checkbox" id="checkRepeat">
-                        <span class="material-icons check-icon">all_inclusive</span>
+                        <span class="repeat-toggle-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M17 1l4 4-4 4"/>
+                                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                                <path d="M7 23l-4-4 4-4"/>
+                                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                            </svg>
+                        </span>
+                        <span class="repeat-toggle-label">重复</span>
                     </label>
                 </div>
 
                 <button class="btn-start" onclick="App.logic.start()">
-                    <span class="material-icons" style="font-size:1.1rem">rocket_launch</span>
-                    <span>Start</span>
+                    <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 2.5c-5.25 0-9.5 4.25-9.5 9.5s4.25 9.5 9.5 9.5 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5zM11 7h2v6H11V7zm0 8h2v2h-2V15z"/></svg></span>
+                    <span>开始抽取</span>
                 </button>
 
             </div>
         </div>
-        <div class="copyright-bar">Copyright © 2025 QwejayHuang. All rights reserved.</div>
+        <div class="copyright-bar">Copyright © 2025 QwejayHuang. All rights reserved.
+</div>
     </div>
 
-    <!-- 数据中心 Overlay (结构已更新) -->
+    <!-- 数据中心 Overlay -->
     <div class="overlay" id="overlay_data" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="drawer">
             <div class="d-header">数据中心 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
             <div class="d-content">
-                <!-- 上半部分：名单池 (占据绝大部分空间) -->
+                <!-- 上半部分：名单池 -->
                 <div class="pool-section">
                     <div class="section-title">
                         <span>名单池 (<b id="countRemain" style="color:var(--accent); font-family:var(--font-num)">0</b>)</span>
@@ -432,7 +606,7 @@
                     <textarea id="txtPool" placeholder="请在此处粘贴名单，一行一个..." spellcheck="false"></textarea>
                 </div>
                 
-                <!-- 下半部分：历史记录 (限制高度，可滚动) -->
+                <!-- 下半部分：历史记录 -->
                 <div class="history-section">
                     <div class="section-title" style="margin-bottom:0">
                         <span>历史记录 (<b id="countHistoryTotal" style="color:#f87171; font-family:var(--font-num)">0</b>人)</span>
@@ -452,13 +626,13 @@
     <div class="overlay" id="overlay_settings" onclick="if(event.target===this) App.ui.closeAll()">
         <div class="modal">
             <div class="d-header">全局设置 <button class="nav-btn" onclick="App.ui.closeAll()">✕</button></div>
-            <div class="d-content"> <!-- 这里的 d-content 继承了flex布局，但modal高度自适应，不会出问题 -->
+            <div class="d-content">
                 <div style="overflow-y:auto; padding-right:5px">
                     <h3 style="font-family:var(--font-main)">活动信息</h3>
                     <div style="margin-bottom:20px">
                         <label style="font-size:0.9rem; color:#94a3b8; display:block; margin-bottom:8px; font-family:var(--font-main)">主标题 (显示在页面顶部)</label>
                         <div class="input-wrapper" style="width:100%; height:auto">
-                            <textarea id="inpSetTitle" rows="1" placeholder="COSMIC ECHO" oninput="App.ui.updateTitle(this.value)" style="width:100%; border:none; background:transparent; color:white; padding:10px; font-family:var(--font-main); resize:none"></textarea>
+                            <textarea id="inpSetTitle" rows="1" placeholder="输入活动标题" oninput="App.ui.updateTitle(this.value)" style="width:100%; border:none; background:transparent; color:white; padding:10px; font-family:var(--font-main); resize:none"></textarea>
                         </div>
                     </div>
 
@@ -485,6 +659,7 @@
         const $ = s => document.querySelector(s);
         const $$ = s => document.querySelectorAll(s);
 
+        // 数据库管理
         const DB = {
             db: null,
             init() {
@@ -494,6 +669,8 @@
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
                         if (!db.objectStoreNames.contains('audios')) db.createObjectStore('audios', { keyPath: 'id' });
+                        // 新增资源缓存存储
+                        if (!db.objectStoreNames.contains('resourceCache')) db.createObjectStore('resourceCache', { keyPath: 'id' });
                     };
                     req.onsuccess = e => { this.db = e.target.result; r(); };
                 });
@@ -514,11 +691,30 @@
                 const req = tx.objectStore(store).delete(id);
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => reject();
+            }),
+            get: (store, id) => new Promise((resolve, reject) => {
+                const tx = DB.db.transaction(store, 'readonly');
+                const req = tx.objectStore(store).get(id);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject();
             })
         };
 
         const App = {
-            state: { pool: [], drawn: [], batches: [], history: [], theme: 'blue', vidId: 'default', bgmId: 'bgm1', isMuted: false, eventTitle: '', nextLabel: 'NEXT DRAW' },
+            state: { 
+                pool: [], 
+                drawn: [], 
+                batches: [], 
+                history: [], 
+                theme: 'blue', 
+                vidId: 'default', 
+                bgmId: 'bgm1', 
+                isMuted: false, 
+                eventTitle: '', 
+                nextLabel: '下一轮',
+                resourcesLoaded: { video: false, audio: false },
+                isDrawing: false // 新增：防止重复抽奖的状态
+            },
             themes: {
                 blue: { c: '#2dd4bf', bg: '#0f172a', g2:'#a5f3fc', name: '极光蓝' },
                 red:  { c: '#f43f5e', bg: '#1a0505', g2:'#fecdd3', name: '火星红' },
@@ -542,7 +738,7 @@
                 s.bgmId = load('bgmId') || 'bgm1';
                 s.isMuted = load('isMuted') || false; 
                 s.eventTitle = localStorage.getItem('eventTitle');
-                if(!s.eventTitle) s.eventTitle = "COSMIC ECHO · 星际回响";
+                if(!s.eventTitle) s.eventTitle = "幸运星系 · 星际回响";
                 s.nextLabel = localStorage.getItem('nextLabel') || 'NEXT DRAW'; 
                 
                 const ti = $('#inpMainTitle');
@@ -556,8 +752,17 @@
                 $('#txtPool').addEventListener('input', e => {
                     const txt = e.target.value;
                     s.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
+                    // 数据验证和清理
+                    s.pool = s.pool.filter((item, index, arr) => {
+                        if(typeof item !== 'string') return false;
+                        const trimmed = item.trim();
+                        return trimmed.length > 0 && trimmed.length <= 100; // 限制单行长度
+                    });
+                    
                     App.data.save();
                     App.ui.refreshInfo();
+                    // 同步数量限制
+                    App.ui.syncCount('bottom');
                 });
 
                 App.ui.applyTheme(s.theme);
@@ -565,8 +770,13 @@
                 App.ui.refreshInfo();
                 App.ui.renderHistory(); 
                 App.ui.updatePreview(); 
-                App.video.preload();
-                App.audio.init();
+                
+                // 并行预加载音视频资源
+                await Promise.all([
+                    App.video.preload(),
+                    App.audio.init()
+                ]);
+                
                 document.addEventListener('fullscreenchange', App.ui.updateFSIcon);
                 document.addEventListener('dblclick', (e) => {
                     if(e.target.closest('input, textarea, button, .opt-card, .drawer, .modal, .video-wrapper')) return;
@@ -660,10 +870,20 @@
             logic: {
                 adjustCount: (delta) => {
                     const input = $('#inpCount');
+                    if(!input) return;
+                    
                     let val = parseInt(input.value) || 1;
                     val += delta;
                     if (val < 1) val = 1;
-                    if (!$('#checkRepeat').checked && val > App.state.pool.length) { val = Math.max(1, App.state.pool.length); }
+                    
+                    const isRepeat = $('#checkRepeat').checked;
+                    if(!isRepeat && val > App.state.pool.length) {
+                        val = Math.max(1, App.state.pool.length);
+                        if(val !== parseInt(input.value)) {
+                            App.ui.toast(`数量已调整，池内仅 ${val} 人`);
+                        }
+                    }
+                    
                     input.value = val;
                     App.ui.syncCount('bottom');
                 },
@@ -681,25 +901,75 @@
                     App.ui.syncCount('bottom');
                 },
                 start: async () => {
-                    if(document.body.classList.contains('ui-stealth') || $('.overlay.open')) return;
+                    // 检查是否处于隐身模式或打开了模态框
+                    if(document.body.classList.contains('ui-stealth') || $('.overlay.open')) {
+                        return;
+                    }
                     
+                    // 防止快速连续点击和重复抽奖
                     const s = App.state;
-                    const count = parseInt($('#inpCount').value) || 1;
+                    if(s.isDrawing) {
+                        return; // 正在抽奖中，忽略新请求
+                    }
+                    
+                    s.isDrawing = true;
+                    
+                    // 按钮状态管理
+                    const btn = $('.btn-start');
+                    const originalText = btn.querySelector('span:last-child').textContent;
+                    btn.querySelector('span:last-child').textContent = '抽奖中...';
+                    btn.disabled = true;
+                    
+                    const countInput = $('#inpCount');
+                    const count = parseInt(countInput.value) || 1;
                     const isRepeat = $('#checkRepeat').checked;
                     
-                    if(s.pool.length === 0) return App.ui.toast('池子里没名字啦！');
-                    if(s.pool.length < count && !isRepeat) return App.ui.toast(`人数不足！池内仅 ${s.pool.length} 人`);
+                    // 输入验证
+                    if(isNaN(count) || count < 1) {
+                        App.ui.toast('请输入有效的抽取数量！');
+                        s.isDrawing = false;
+                        btn.disabled = false;
+                        btn.querySelector('span:last-child').textContent = originalText;
+                        return;
+                    }
+                    
+                    if(s.pool.length === 0) {
+                        App.ui.toast('池子里没名字啦！请先添加名单。');
+                        s.isDrawing = false;
+                        btn.disabled = false;
+                        btn.querySelector('span:last-child').textContent = originalText;
+                        return;
+                    }
+                    
+                    if(s.pool.length < count && !isRepeat) {
+                        App.ui.toast(`人数不足！池内仅 ${s.pool.length} 人`);
+                        s.isDrawing = false;
+                        btn.disabled = false;
+                        btn.querySelector('span:last-child').textContent = originalText;
+                        return;
+                    }
 
                     const winners = [];
                     const tempPool = [...s.pool];
                     
+                    // 抽奖逻辑
                     for(let i=0; i<count; i++) {
                         if(tempPool.length === 0) break;
                         const idx = Math.floor(Math.random() * tempPool.length);
                         winners.push(tempPool[idx]);
-                        tempPool.splice(idx, 1);
+                        // 仅在不允许重复抽取时移除已中奖者
+                        if(!isRepeat) tempPool.splice(idx, 1);
                     }
 
+                    if(winners.length === 0) {
+                        App.ui.toast('抽奖失败，请重试！');
+                        s.isDrawing = false;
+                        btn.disabled = false;
+                        btn.querySelector('span:last-child').textContent = originalText;
+                        return;
+                    }
+
+                    // 更新状态
                     if(!isRepeat) {
                         s.pool = tempPool;
                         s.drawn = [...winners, ...s.drawn];
@@ -707,35 +977,62 @@
                     s.batches.push(winners);
                     
                     const prize = $('#inpPrize').value || 'Lucky Prize';
-                    s.history.unshift({ t: new Date().toLocaleTimeString(), p: prize, n: winners.join(', ') });
+                    s.history.unshift({ 
+                        t: new Date().toLocaleTimeString('zh-CN', { hour12: false }), 
+                        p: prize, 
+                        n: winners.join(', ') 
+                    });
                     if(s.history.length > 50) s.history.pop();
                     
+                    // 保存数据和更新UI
                     App.data.save();
                     App.ui.refreshInfo();
                     $('#txtPool').value = s.pool.join('\n');
                     
-                    await App.video.smartPlay(); 
-                    App.ui.showResult(winners, prize);
+                    try {
+                        // 播放视频前确保已加载
+                        await App.video.ensureLoaded();
+                        await App.video.smartPlay(); 
+                        App.ui.showResult(winners, prize);
+                    } catch (error) {
+                        console.error('Video playback error:', error);
+                        // 即使视频播放失败，也要显示结果
+                        App.ui.showResult(winners, prize);
+                    }
+                    
+                    // 恢复按钮状态
+                    s.isDrawing = false;
+                    btn.disabled = false;
+                    btn.querySelector('span:last-child').textContent = originalText;
                 },
                 undo: () => {
                     if(document.body.classList.contains('ui-stealth')) return;
                     const s = App.state;
                     if(s.batches.length === 0) return App.ui.toast('没有可撤销的记录');
-                    if(!confirm('确定撤销上一轮？')) return;
-                    const lastBatch = s.batches.pop();
-                    if(!$('#checkRepeat').checked) {
-                        s.drawn = s.drawn.filter(n => !lastBatch.includes(n));
-                        s.pool = [...lastBatch, ...s.pool];
+                    if(s.isDrawing) {
+                        App.ui.toast('正在抽奖中，无法撤销');
+                        return;
                     }
-                    s.history.shift();
-                    App.data.save();
-                    $('#txtPool').value = s.pool.join('\n');
-                    App.ui.refreshInfo();
-                    App.ui.toast('已撤销');
-                    $('#stage').innerHTML = ""; 
-                    App.ui.updatePreview();
-                    App.ui.renderHistory();
-                    App.ui.resetStealth();
+                    if(!confirm('确定撤销上一轮？')) return;
+                    
+                    const lastBatch = s.batches.pop();
+                    if(lastBatch && lastBatch.length > 0) {
+                        if(!$('#checkRepeat').checked) {
+                            s.drawn = s.drawn.filter(n => !lastBatch.includes(n));
+                            s.pool = [...lastBatch, ...s.pool];
+                        }
+                        s.history.shift();
+                        App.data.save();
+                        $('#txtPool').value = s.pool.join('\n');
+                        App.ui.refreshInfo();
+                        App.ui.toast('已撤销');
+                        $('#stage').innerHTML = ""; 
+                        App.ui.updatePreview();
+                        App.ui.renderHistory();
+                        App.ui.resetStealth();
+                    } else {
+                        App.ui.toast('撤销失败：记录异常');
+                    }
                 },
                 clearRemain: () => { if(confirm('清空待抽池？')) { App.logic.updatePool(''); $('#txtPool').value=''; } },
                 updatePool: (txt) => {
@@ -744,11 +1041,24 @@
                      App.ui.refreshInfo();
                 },
                 resetAll: () => {
+                    if(App.state.isDrawing) {
+                        App.ui.toast('正在抽奖中，无法重置');
+                        return;
+                    }
+                    
                     const total = App.state.pool.length + App.state.drawn.length;
-                    if(confirm(`确定重置所有数据？\n将把所有已中奖名单 (${App.state.drawn.length}人) 放回池子。\n重置后共 ${total} 人。`)) {
-                        App.state.pool = [...App.state.pool, ...App.state.drawn];
+                    const drawnCount = App.state.drawn.length;
+                    
+                    if(drawnCount === 0) {
+                        App.ui.toast('没有需要重置的数据');
+                        return;
+                    }
+                    
+                    if(confirm(`确定重置所有数据？\n将把所有已中奖名单 (${drawnCount}人) 放回池子。\n重置后共 ${total} 人。`)) {
+                        App.state.pool = [...(App.state.pool || []), ...(App.state.drawn || [])];
                         App.state.drawn = [];
                         App.state.batches = [];
+                        App.state.history = [];
 
                         App.data.save();
                         $('#txtPool').value = App.state.pool.join('\n');
@@ -803,11 +1113,29 @@
                     const topInp = $('#stage-inp-count');
                     const bottomInp = $('#inpCount');
                     if (source === 'bottom') {
-                        if(topInp) topInp.value = bottomInp.value;
+                        if(topInp && bottomInp) {
+                            let val = parseInt(bottomInp.value) || 1;
+                            if(val < 1) val = 1;
+                            // 验证数量限制
+                            const isRepeat = $('#checkRepeat').checked;
+                            if(!isRepeat && val > App.state.pool.length) {
+                                val = Math.max(1, App.state.pool.length);
+                                bottomInp.value = val;
+                                App.ui.toast(`数量已调整，池内仅 ${val} 人`);
+                            }
+                            topInp.value = val;
+                        }
                     } else if (source === 'top') {
-                        if(bottomInp) {
+                        if(bottomInp && topInp) {
                             let val = parseInt(topInp.value) || 1;
                             if(val < 1) val = 1;
+                            // 验证数量限制
+                            const isRepeat = $('#checkRepeat').checked;
+                            if(!isRepeat && val > App.state.pool.length) {
+                                val = Math.max(1, App.state.pool.length);
+                                topInp.value = val;
+                                App.ui.toast(`数量已调整，池内仅 ${val} 人`);
+                            }
                             topInp.value = val;
                             bottomInp.value = val;
                         }
@@ -854,8 +1182,8 @@
                 },
                 runShockingAnimation: () => new Promise(resolve => {
                     const st = $('#stage');
-                    st.innerHTML = '<div class="shock-container"><div class="shock-scanline"></div><div id="shockText" class="shock-text">LUCKY</div></div>';
-                    const pool = App.state.pool.length > 0 ? App.state.pool : ['Wait...', 'Galaxy', 'Star', 'Lucky', 'Winner'];
+                    st.innerHTML = '<div class="shock-container"><div class="shock-scanline"></div><div id="shockText" class="shock-text">幸运</div></div>';
+                    const pool = App.state.pool.length > 0 ? App.state.pool : ['等待', '幸运', '惊喜', '好运', '中奖'];
                     const el = $('#shockText');
                     let startTime = null;
                     const duration = 2200; 
@@ -925,6 +1253,19 @@
                     $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 120%)`;
                     App.data.save(); if($('#gridThemes').innerHTML) App.ui.renderSettings();
                 },
+                showLoading: (show) => {
+                    const el = $('#loadingIndicator');
+                    if(show) {
+                        el.classList.remove('hide');
+                        el.classList.add('show');
+                    } else {
+                        el.classList.remove('show');
+                        el.classList.add('hide');
+                        setTimeout(() => {
+                            el.classList.remove('hide');
+                        }, 300);
+                    }
+                },
                 renderSettings: async () => {
                     if($('#inpSetTitle')) $('#inpSetTitle').value = App.state.eventTitle;
 
@@ -936,14 +1277,14 @@
                     $('#gridVideos').innerHTML = allVids.map(v => {
                         const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
                         return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem; font-family:var(--font-main)">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="material-icons" style="font-size:2rem">add_circle_outline</span><div style="font-family:var(--font-main)">上传MP4</div></div>`;
+                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="icon" style="font-size:2rem"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span><div style="font-family:var(--font-main)">上传MP4</div></div>`;
                     $$('.opt-card video').forEach(v => { v.parentElement.parentElement.onmouseenter = () => v.play(); v.parentElement.parentElement.onmouseleave = () => v.pause(); });
                     
                     const dbAuds = await DB.getAll('audios');
                     const allAuds = [{id:'bgm1',name:'BGM 1',src:'bgm1.mp3'}, {id:'bgm2',name:'BGM 2',src:'bgm2.mp3'}, {id:'bgm3',name:'BGM 3',src:'bgm3.mp3'}, ...dbAuds];
                     $('#gridMusic').innerHTML = allAuds.map(a => {
-                        return `<div class="opt-card ${App.state.bgmId===a.id?'active':''}" onclick="App.audio.select('${a.id}')"><div class="music-disc"><span class="material-icons">music_note</span></div><div style="font-size:0.9rem; font-family:var(--font-main)">${a.name}</div>${a.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.audio.del('${a.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileAud').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="material-icons" style="font-size:2rem">library_music</span><div style="font-family:var(--font-main)">上传MP3</div></div>`;
+                        return `<div class="opt-card ${App.state.bgmId===a.id?'active':''}" onclick="App.audio.select('${a.id}')"><div class="music-disc"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span></div><div style="font-size:0.9rem; font-family:var(--font-main)">${a.name}</div>${a.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.audio.del('${a.id}')">删除</div>`:''}</div>`
+                    }).join('') + `<div class="opt-card" onclick="$('#fileAud').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="icon" style="font-size:2rem"><svg viewBox="0 0 24 24"><path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/></svg></span><div style="font-family:var(--font-main)">上传MP3</div></div>`;
                 }
             },
             audio: {
@@ -971,12 +1312,14 @@
                 },
                 updateIcon: () => {
                    const btn = $('#btnMusic');
-                   const icon = btn.querySelector('span');
+                   const icon = btn.querySelector('.icon');
                    if(App.state.isMuted) {
-                       icon.innerText = 'music_off';
+                       // 显示静音图标
+                       icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
                        btn.classList.add('music-muted');
                    } else {
-                       icon.innerText = 'music_note';
+                       // 显示音乐图标
+                       icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
                        btn.classList.remove('music-muted');
                    }
                 },
@@ -1019,50 +1362,125 @@
                 videoCache: {},
                 userVids: [],
                 preload: async () => {
-                    App.video.userVids = await DB.getAll('videos');
-                    const vids = [{id:'default', src:'load.mp4'}, {id:'v2', src:'load2.mp4'}];
-                    vids.forEach(v => {
-                        fetch(v.src).then(r => r.blob()).then(blob => {
-                            App.video.videoCache[v.id] = URL.createObjectURL(blob);
-                        }).catch(e => {});
+                    // 静默预加载 - 使用隐藏的video元素进行预加载
+                    const preloadVideo = $('#preloadVideo');
+                    const videoIds = ['default', 'v2'];
+                    
+                    // 优先从缓存恢复
+                    for (const id of videoIds) {
+                        const cached = await DB.get('resourceCache', 'video_' + id);
+                        if (cached && cached.blob) {
+                            App.video.videoCache[id] = URL.createObjectURL(cached.blob);
+                        }
+                    }
+                    
+                    // 并行预加载视频资源
+                    const videoPromises = videoIds.map(async (id) => {
+                        const src = id === 'default' ? 'load.mp4' : 'load2.mp4';
+                        try {
+                            // 方法1: 使用隐藏的video元素预加载
+                            preloadVideo.src = src;
+                            await new Promise((resolve, reject) => {
+                                preloadVideo.onloadeddata = resolve;
+                                preloadVideo.onerror = reject;
+                                // 3秒超时
+                                setTimeout(() => reject(new Error('Timeout')), 3000);
+                            });
+                            
+                            // 获取缓存的blob
+                            const response = await fetch(src);
+                            if (response.ok) {
+                                const blob = await response.blob();
+                                if (!App.video.videoCache[id]) {
+                                    App.video.videoCache[id] = URL.createObjectURL(blob);
+                                }
+                                // 存入数据库缓存
+                                await DB.put('resourceCache', { id: 'video_' + id, blob: blob });
+                            }
+                        } catch (e) {
+                            // 静默失败，不显示错误
+                            console.debug('Video preload skipped:', src);
+                        }
                     });
+                    
+                    await Promise.all(videoPromises);
+                    App.state.resourcesLoaded.video = true;
+                },
+                // 确保视频已加载，如果没有则重新加载
+                ensureLoaded: async () => {
+                    const currentId = App.state.vidId;
+                    if (!App.video.videoCache[currentId]) {
+                        App.ui.showLoading(true);
+                        try {
+                            const src = currentId === 'default' ? 'load.mp4' : (currentId === 'v2' ? 'load2.mp4' : null);
+                            if (src) {
+                                const preloadVideo = $('#preloadVideo');
+                                preloadVideo.src = src;
+                                await new Promise((resolve, reject) => {
+                                    preloadVideo.onloadeddata = resolve;
+                                    preloadVideo.onerror = reject;
+                                    setTimeout(() => reject(new Error('Timeout')), 5000);
+                                });
+                                
+                                const response = await fetch(src);
+                                if (response.ok) {
+                                    const blob = await response.blob();
+                                    App.video.videoCache[currentId] = URL.createObjectURL(blob);
+                                    await DB.put('resourceCache', { id: 'video_' + currentId, blob: blob });
+                                }
+                            }
+                        } catch (e) {
+                            console.debug('Video ensure load failed:', e);
+                        } finally {
+                            App.ui.showLoading(false);
+                        }
+                    }
                 },
                 smartPlay: () => new Promise(resolve => {
+                    // 1. 如果设置中关闭了视频，直接跳过
                     if (!$('#checkVideo').checked) return resolve();
                     
                     const bgAudio = $('#bgAudio');
                     const originalVol = bgAudio.volume;
-                    if(!bgAudio.paused) { bgAudio.volume = originalVol * 0.3; }
+                    // 视频播放时压低背景音乐
+                    if (!bgAudio.paused) { bgAudio.volume = originalVol * 0.3; }
 
                     const currentId = App.state.vidId;
                     let src = null;
                     const userVid = App.video.userVids.find(x => x.id === currentId);
+                    
+                    // 优先级: 数据库上传 > 内存缓存 > 默认文件路径
                     if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
                     else if (App.video.videoCache[currentId]) { src = App.video.videoCache[currentId]; }
                     else if (currentId === 'default') { src = 'load.mp4'; } 
                     else if (currentId === 'v2') { src = 'load2.mp4'; }
 
-                    if (!src) return App.ui.runShockingAnimation().then(resolve);
+                    // 如果完全找不到源，直接结束
+                    if (!src) return resolve();
                     
                     const v = $('#mainVideo'); 
                     const vl = $('#videoLayer');
-                    v.src = src; v.muted = false; v.currentTime = 0;
+                    v.src = src; 
+                    v.muted = false; 
+                    v.currentTime = 0;
                     
                     const cleanup = () => {
                         v.oncanplay = null; v.onplaying = null; v.onended = null; v.onerror = null;
                         clearTimeout(timeoutFallback);
                         vl.classList.remove('active');
-                        bgAudio.volume = originalVol;
+                        bgAudio.volume = originalVol; // 恢复背景音乐音量
                     };
 
                     let hasStarted = false;
+                    
                     const timeoutFallback = setTimeout(() => {
                         if (!hasStarted) {
                             cleanup();
-                            v.pause(); v.src = "";
-                            App.ui.runShockingAnimation().then(resolve);
+                            v.pause();
+                            console.debug('Video load timeout, showing result directly'); 
+                            resolve(); 
                         }
-                    }, 2500); 
+                    }, 8000); 
 
                     const onPlayStart = () => {
                         if (hasStarted) return;
@@ -1073,24 +1491,25 @@
                     
                     v.oncanplay = onPlayStart;
                     v.onplaying = onPlayStart;
-                    v.onended = () => {
-                        cleanup();
-                        v.pause();
-                        resolve();
-                    };
+                    v.onended = () => { cleanup(); v.pause(); resolve(); };
                     
-                    v.onerror = () => {
+                    v.onerror = (e) => {
                         cleanup();
-                        App.ui.runShockingAnimation().then(resolve);
+                        // 如果文件是404，静默处理，不播放特效
+                        console.debug("Video load error, showing result directly:", v.error);
+                        resolve(); 
                     };
+
                     v.play().catch(e => {
+                        // 如果自动播放被浏览器拦截，直接展示结果
+                        console.debug("Autoplay blocked:", e);
                         cleanup();
-                        App.ui.runShockingAnimation().then(resolve);
+                        resolve();
                     });
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
                 upload: async (input) => { 
-                    if(!input.files[0]) return;
+                    if (!input.files[0]) return;
                     const file = input.files[0];
                     input.value = ''; 
                     App.ui.toast("处理视频中...");
@@ -1104,16 +1523,32 @@
                          console.error(e);
                     }
                 },
-                select: (id) => { App.state.vidId=id; App.data.save(); App.ui.renderSettings(); App.ui.toast('已切换视频'); },
+                select: (id) => { 
+                    App.state.vidId = id; 
+                    App.data.save(); 
+                    App.ui.renderSettings(); 
+                    App.ui.toast('已切换视频'); 
+                },
                 del: async (id) => { 
                     await DB.del('videos', id); 
                     await App.video.preload(); 
-                    if(App.state.vidId === id) { App.state.vidId='default'; }
+                    if (App.state.vidId === id) { App.state.vidId = 'default'; }
                     App.ui.renderSettings(); 
                 }
             }
         };
-        window.onload = async () => { await App.init(); xfix(); };
+        
+        // 启动应用
+        window.onload = async () => { 
+            try {
+                await App.init(); 
+                xfix(); 
+            } catch (e) {
+                console.error('App init error:', e);
+            }
+        };
+        
+        // 触摸修复
         function xfix() { document.addEventListener('touchstart', function(){}, {passive: false}); }
     </script>
 </body>
