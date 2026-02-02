@@ -1362,43 +1362,37 @@
                 videoCache: {},
                 userVids: [],
                 preload: async () => {
-                    // 静默预加载 - 使用隐藏的video元素进行预加载
-                    const preloadVideo = $('#preloadVideo');
+                    // 1. 加载用户上传的视频列表
+                    try {
+                        App.video.userVids = await DB.getAll('videos');
+                    } catch(e) { console.error('Load user vids failed', e); }
+
                     const videoIds = ['default', 'v2'];
                     
-                    // 优先从缓存恢复
+                    // 2. 优先从资源缓存恢复默认视频
                     for (const id of videoIds) {
-                        const cached = await DB.get('resourceCache', 'video_' + id);
-                        if (cached && cached.blob) {
-                            App.video.videoCache[id] = URL.createObjectURL(cached.blob);
-                        }
+                        try {
+                            const cached = await DB.get('resourceCache', 'video_' + id);
+                            if (cached && cached.blob) {
+                                App.video.videoCache[id] = URL.createObjectURL(cached.blob);
+                            }
+                        } catch(e) {}
                     }
                     
-                    // 并行预加载视频资源
+                    // 3. 并行预加载视频资源 - 修复了原先争用 DOM 元素的 bug
+                    // 直接使用 fetch 获取 Blob，避免多线程操作同一个 video 标签导致中断
                     const videoPromises = videoIds.map(async (id) => {
+                        if (App.video.videoCache[id]) return;
+
                         const src = id === 'default' ? 'load.mp4' : 'load2.mp4';
                         try {
-                            // 方法1: 使用隐藏的video元素预加载
-                            preloadVideo.src = src;
-                            await new Promise((resolve, reject) => {
-                                preloadVideo.onloadeddata = resolve;
-                                preloadVideo.onerror = reject;
-                                // 3秒超时
-                                setTimeout(() => reject(new Error('Timeout')), 3000);
-                            });
-                            
-                            // 获取缓存的blob
                             const response = await fetch(src);
                             if (response.ok) {
                                 const blob = await response.blob();
-                                if (!App.video.videoCache[id]) {
-                                    App.video.videoCache[id] = URL.createObjectURL(blob);
-                                }
-                                // 存入数据库缓存
+                                App.video.videoCache[id] = URL.createObjectURL(blob);
                                 await DB.put('resourceCache', { id: 'video_' + id, blob: blob });
                             }
                         } catch (e) {
-                            // 静默失败，不显示错误
                             console.debug('Video preload skipped:', src);
                         }
                     });
@@ -1406,28 +1400,20 @@
                     await Promise.all(videoPromises);
                     App.state.resourcesLoaded.video = true;
                 },
-                // 确保视频已加载，如果没有则重新加载
                 ensureLoaded: async () => {
                     const currentId = App.state.vidId;
+                    // 非默认/备用视频（即上传的视频）无需在此处理，smartPlay 会处理
+                    if (currentId !== 'default' && currentId !== 'v2') return;
+
                     if (!App.video.videoCache[currentId]) {
                         App.ui.showLoading(true);
                         try {
-                            const src = currentId === 'default' ? 'load.mp4' : (currentId === 'v2' ? 'load2.mp4' : null);
-                            if (src) {
-                                const preloadVideo = $('#preloadVideo');
-                                preloadVideo.src = src;
-                                await new Promise((resolve, reject) => {
-                                    preloadVideo.onloadeddata = resolve;
-                                    preloadVideo.onerror = reject;
-                                    setTimeout(() => reject(new Error('Timeout')), 5000);
-                                });
-                                
-                                const response = await fetch(src);
-                                if (response.ok) {
-                                    const blob = await response.blob();
-                                    App.video.videoCache[currentId] = URL.createObjectURL(blob);
-                                    await DB.put('resourceCache', { id: 'video_' + currentId, blob: blob });
-                                }
+                            const src = currentId === 'default' ? 'load.mp4' : 'load2.mp4';
+                            const response = await fetch(src);
+                            if (response.ok) {
+                                const blob = await response.blob();
+                                App.video.videoCache[currentId] = URL.createObjectURL(blob);
+                                await DB.put('resourceCache', { id: 'video_' + currentId, blob: blob });
                             }
                         } catch (e) {
                             console.debug('Video ensure load failed:', e);
@@ -1437,12 +1423,10 @@
                     }
                 },
                 smartPlay: () => new Promise(resolve => {
-                    // 1. 如果设置中关闭了视频，直接跳过
                     if (!$('#checkVideo').checked) return resolve();
                     
                     const bgAudio = $('#bgAudio');
                     const originalVol = bgAudio.volume;
-                    // 视频播放时压低背景音乐
                     if (!bgAudio.paused) { bgAudio.volume = originalVol * 0.3; }
 
                     const currentId = App.state.vidId;
@@ -1455,8 +1439,10 @@
                     else if (currentId === 'default') { src = 'load.mp4'; } 
                     else if (currentId === 'v2') { src = 'load2.mp4'; }
 
-                    // 如果完全找不到源，直接结束
-                    if (!src) return resolve();
+                    if (!src) {
+                        if (!bgAudio.paused) bgAudio.volume = originalVol;
+                        return resolve();
+                    }
                     
                     const v = $('#mainVideo'); 
                     const vl = $('#videoLayer');
@@ -1468,11 +1454,10 @@
                         v.oncanplay = null; v.onplaying = null; v.onended = null; v.onerror = null;
                         clearTimeout(timeoutFallback);
                         vl.classList.remove('active');
-                        bgAudio.volume = originalVol; // 恢复背景音乐音量
+                        if (!bgAudio.paused) bgAudio.volume = originalVol;
                     };
 
                     let hasStarted = false;
-                    
                     const timeoutFallback = setTimeout(() => {
                         if (!hasStarted) {
                             cleanup();
@@ -1492,20 +1477,8 @@
                     v.oncanplay = onPlayStart;
                     v.onplaying = onPlayStart;
                     v.onended = () => { cleanup(); v.pause(); resolve(); };
-                    
-                    v.onerror = (e) => {
-                        cleanup();
-                        // 如果文件是404，静默处理，不播放特效
-                        console.debug("Video load error, showing result directly:", v.error);
-                        resolve(); 
-                    };
-
-                    v.play().catch(e => {
-                        // 如果自动播放被浏览器拦截，直接展示结果
-                        console.debug("Autoplay blocked:", e);
-                        cleanup();
-                        resolve();
-                    });
+                    v.onerror = () => { cleanup(); resolve(); };
+                    v.play().catch(() => { cleanup(); resolve(); });
                 }),
                 skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
                 upload: async (input) => { 
