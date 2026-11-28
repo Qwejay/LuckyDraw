@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>✨ Lucky Galaxy 2.1</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" type="image/svg+xml">
+    <title>Lucky Galaxy — 抽奖系统</title>
+    <meta name="theme-color" content="#0B1424">
+    <meta name="description" content="Lucky Galaxy — 简洁、可靠的现场抽奖系统">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='18' y='18' width='476' height='476' rx='126' fill='%23081321' stroke='%2331506B' stroke-width='10'/%3E%3Cellipse cx='256' cy='256' rx='164' ry='75' transform='rotate(-32 256 256)' fill='none' stroke='%2375F3DF' stroke-width='25' stroke-linecap='round'/%3E%3Cpath d='M256 105 L279 222 L397 256 L279 290 L256 407 L233 290 L115 256 L233 222 Z' fill='%23F8FAFC'/%3E%3Ccircle cx='386' cy='132' r='21' fill='%23FBBF24'/%3E%3Ccircle cx='125' cy='365' r='11' fill='%2375F3DF'/%3E%3C/svg%3E">
     <style>
         
         :root {
@@ -18,7 +20,6 @@
             --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
             --font-num: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        }
 
         * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
         *::-webkit-scrollbar { display: none; }
@@ -26,7 +27,7 @@
 
         body {
             font-family: var(--font-main); background-color: #000; color: #f8fafc;
-            height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative;
+            height: 100vh; height: 100dvh; min-height: 480px; overflow: hidden; display: flex; flex-direction: column; position: relative;
             transition: background 0.5s; user-select: none;
         }
 
@@ -66,9 +67,11 @@
 
         .top-bar { position: relative; z-index: 10; padding: 20px 30px; display: flex; justify-content: space-between; align-items: flex-start; padding-top: calc(20px + env(safe-area-inset-top)); }
         
-        .logo { font-size: 1rem; font-weight: 800; display: flex; gap: 12px; align-items: center; letter-spacing: 1px; opacity: 0.95; font-family: var(--font-num); text-transform: uppercase; transition: opacity 0.3s; z-index: 12; height: 42px; pointer-events: none; }
-        .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: var(--accent-glow); position: relative; }
-        .logo-dot::after { content:''; position: absolute; inset:-4px; border:1px solid var(--accent); border-radius: 50%; opacity: 0.5; animation: ping 2s infinite; }
+        .logo { display:flex; gap:10px; align-items:center; height:42px; z-index:12; pointer-events:none; }
+        .logo-mark { width:38px; height:38px; flex:0 0 38px; display:block; filter: drop-shadow(0 5px 12px rgba(0,0,0,.24)); }
+        .logo-copy { display:flex; flex-direction:column; justify-content:center; gap:2px; line-height:1; }
+        .logo-name { color:#F8FAFC; font-family:var(--font-num); font-size:.98rem; font-weight:850; letter-spacing:1.15px; white-space:nowrap; }
+        .logo-caption { color:#94A3B8; font-family:var(--font-num); font-size:.57rem; font-weight:650; letter-spacing:2.2px; white-space:nowrap; }
         
         .event-title {
             position: absolute; left: 50%; 
@@ -96,11 +99,13 @@
             transition: 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.4); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        button:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+        button:disabled { cursor:not-allowed; opacity:.55; }
         
         .nav-btn.music-muted { opacity: 0.5; }
         .nav-btn.music-muted:hover { opacity: 1; }
 
-        .stage { flex: 1; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; perspective: 1000px; }
+        .stage { flex: 1; min-height: 0; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 20px; perspective: 1000px; }
         
         #stage-inp-label {
             background: transparent; border: 1px solid transparent; 
@@ -160,9 +165,16 @@
             margin-bottom: 3vh; text-align: center; color: var(--accent); 
             text-shadow: 0 0 35px var(--accent-glow), 0 0 10px rgba(255,255,255,0.4);
             letter-spacing: 5px; text-transform: uppercase;
-            animation: floatText 3s ease-in-out infinite; z-index: 100;
+            line-height: 1.28;
+            padding: 0.14em 0.18em 0.10em;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            animation: none;
+            position: relative;
+            top: clamp(6px, 0.9vh, 10px); /* 与顶部活动标题拉开距离，不改变中奖名单布局 */
+            z-index: 100;
         }
-        @keyframes floatText { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
         
         .winner-grid-wrapper {
             width: 100%; max-width: 100vw;
@@ -194,6 +206,8 @@
 
         @keyframes popIn { from { transform: scale(0.9) translateY(40px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
         @keyframes itemPop { from { transform: translateY(40px) scale(0.8); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+        to { opacity: 1; } }
+
         @keyframes textFlicker { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.85; transform: scale(1.02); } }
         
         .shock-container {
@@ -477,6 +491,8 @@
         }
 
         @media(max-width: 600px) {
+            body { min-height: 0; }
+            .top-bar { padding-left: 14px; padding-right: 14px; }
             .dock-bar { gap: 10px; border-radius: 20px; max-width: 90vw; padding: 12px; }
             .input-wrapper { width: 100%; flex: 1; order: 10; position: relative; z-index: 1; } 
             .btn-start { 
@@ -487,12 +503,21 @@
             .event-title { position: static; transform: none; width: 100%; max-width: 100%; margin: 10px 0; order: 5; font-size: 1.4rem; height: auto!important; }
             .top-bar { flex-wrap: wrap; justify-content: center; gap: 10px; }
             .logo { width: 100%; justify-content: center; }
+            .logo-mark { width:36px; height:36px; flex-basis:36px; }
             .top-nav-group { width: 100%; justify-content: center; margin-top: 5px; }
             #stage-inp-prize { font-size: 3.5rem; width: 100%; }
             .history-section { max-height: 45vh; }
             /* 移动端触摸优化 */
             .repeat-toggle { min-height: 44px; touch-action: manipulation; }
             .btn-start { touch-action: manipulation; }
+        }
+        @media(max-height: 560px) {
+            body { min-height: 0; }
+            .top-bar { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 6px; }
+            .event-title { top: calc(12px + env(safe-area-inset-top)); font-size: 1.35rem; min-height: 38px; }
+            .stage { padding: 8px; }
+            .bottom-ui-container { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+            .dock-bar { padding: 7px 10px; gap: 7px; }
         }
     </style>
 </head>
@@ -522,12 +547,22 @@
     </div>
     
     <div class="top-bar">
-        <div class="logo">
-            <div class="logo-dot"></div>
-            <span>Lucky Galaxy 2.1</span>
+        <div class="logo" aria-label="Lucky Galaxy 抽奖系统">
+            <svg class="logo-mark" viewBox="0 0 512 512" role="img" aria-hidden="true">
+                <defs>
+                    <linearGradient id="brandTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172B47"/><stop offset="1" stop-color="#081321"/></linearGradient>
+                    <linearGradient id="brandOrbit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#75F3DF"/><stop offset="1" stop-color="#1CB9B0"/></linearGradient>
+                </defs>
+                <rect x="18" y="18" width="476" height="476" rx="126" fill="url(#brandTile)" stroke="#31506B" stroke-width="10"/>
+                <ellipse cx="256" cy="256" rx="164" ry="75" transform="rotate(-32 256 256)" fill="none" stroke="url(#brandOrbit)" stroke-width="25" stroke-linecap="round"/>
+                <path d="M256 105 L279 222 L397 256 L279 290 L256 407 L233 290 L115 256 L233 222 Z" fill="#F8FAFC"/>
+                <circle cx="386" cy="132" r="21" fill="#FBBF24"/>
+                <circle cx="125" cy="365" r="11" fill="#75F3DF"/>
+            </svg>
+            <span class="logo-copy"><span class="logo-name">LUCKY GALAXY</span><span class="logo-caption">抽奖系统</span></span>
         </div>
 
-        <textarea id="inpMainTitle" class="event-title" rows="1" spellcheck="false" oninput="App.ui.autoResizeTitle(this); App.ui.updateTitle(this.value)"></textarea>
+        <textarea id="inpMainTitle" class="event-title" rows="1" maxlength="120" spellcheck="false" oninput="App.ui.autoResizeTitle(this); App.ui.updateTitle(this.value)"></textarea>
 
         <div class="top-nav-group">
             <button class="nav-btn" onclick="App.ui.openDrawer('data')" title="数据中心 (名单 & 记录)">
@@ -538,7 +573,7 @@
             <button class="nav-btn" id="btnMusic" onclick="App.audio.toggle()" title="背景音乐开关">
                 <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span>
             </button>
-            <button class="nav-btn" onclick="App.ui.toggleFullScreen()" title="全屏切换">
+            <button class="nav-btn" id="btnFullscreen" onclick="App.ui.toggleFullScreen()" title="进入全屏">
                 <span class="icon"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></span>
             </button>
             <button class="nav-btn" onclick="App.ui.openModal('settings')" title="更多设置"><span class="icon"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></button>
@@ -556,7 +591,7 @@
                     </button>
                     <div class="stepper-group">
                         <button class="stepper-btn" onclick="App.logic.adjustCount(-1)">−</button>
-                        <input type="number" id="inpCount" value="1" min="1" oninput="App.ui.syncCount('bottom')">
+                        <input type="number" id="inpCount" value="1" min="1" max="200" step="1" oninput="App.ui.syncCount('bottom')">
                         <button class="stepper-btn" onclick="App.logic.adjustCount(1)">+</button>
                     </div>
                     <div style="display:flex; gap:5px">
@@ -566,9 +601,9 @@
                 </div>
 
                 <div class="input-wrapper">
-                    <input type="text" id="inpPrize" value="幸运之星" placeholder="输入奖项..." oninput="App.ui.syncPrize('bottom')">
+                    <input type="text" id="inpPrize" value="幸运之星" maxlength="120" placeholder="输入奖项..." oninput="App.ui.syncPrize('bottom')">
                     <label class="repeat-toggle" title="开启后，同一人可多次中奖">
-                        <input type="checkbox" id="checkRepeat">
+                        <input type="checkbox" id="checkRepeat" onchange="App.ui.syncCount('bottom')">
                         <span class="repeat-toggle-icon">
                             <svg viewBox="0 0 24 24">
                                 <path d="M17 1l4 4-4 4"/>
@@ -601,8 +636,13 @@
                 <div class="pool-section">
                     <div class="section-title">
                         <span>名单池 (<b id="countRemain" style="color:var(--accent); font-family:var(--font-num)">0</b>)</span>
-                        <button class="nav-btn" style="padding:4px 10px; font-size:0.75rem; height:auto" onclick="App.logic.clearRemain()">清空名单</button>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                            <button class="nav-btn" style="padding:4px 10px;font-size:0.75rem;height:auto" onclick="App.data.exportBackup()" title="导出名单、设置和抽奖历史">导出备份</button>
+                            <button class="nav-btn" style="padding:4px 10px;font-size:0.75rem;height:auto" onclick="$('#fileBackup').click()" title="从 Lucky Galaxy JSON 备份恢复">导入备份</button>
+                            <button class="nav-btn" style="padding:4px 10px;font-size:0.75rem;height:auto" onclick="App.logic.clearRemain()">清空名单</button>
+                        </div>
                     </div>
+                    <input type="file" id="fileBackup" hidden accept=".json,application/json" onchange="App.data.importBackup(this)">
                     <textarea id="txtPool" placeholder="请在此处粘贴名单，一行一个..." spellcheck="false"></textarea>
                 </div>
                 
@@ -632,7 +672,7 @@
                     <div style="margin-bottom:20px">
                         <label style="font-size:0.9rem; color:#94a3b8; display:block; margin-bottom:8px; font-family:var(--font-main)">主标题 (显示在页面顶部)</label>
                         <div class="input-wrapper" style="width:100%; height:auto">
-                            <textarea id="inpSetTitle" rows="1" placeholder="输入活动标题" oninput="App.ui.updateTitle(this.value)" style="width:100%; border:none; background:transparent; color:white; padding:10px; font-family:var(--font-main); resize:none"></textarea>
+                            <textarea id="inpSetTitle" rows="1" maxlength="120" placeholder="输入活动标题" oninput="App.ui.updateTitle(this.value)" style="width:100%; border:none; background:transparent; color:white; padding:10px; font-family:var(--font-main); resize:none"></textarea>
                         </div>
                     </div>
 
@@ -646,10 +686,18 @@
                     <h3 style="display:flex; justify-content:space-between; font-family:var(--font-main)">开奖动画视频 <label style="font-size:0.9rem; font-weight:400; display:flex; align-items:center; gap:8px; cursor:pointer"><input type="checkbox" id="checkVideo" checked onchange="App.data.save()" style="width:16px; height:16px; accent-color:var(--accent)"> 启用视频</label></h3>
                     <div style="font-size:0.85rem; color:#64748b; margin-bottom:15px; margin-top:-5px; font-family:var(--font-main)">若视频加载超时，将自动使用流光特效代替。</div>
                     <div class="grid-options" id="gridVideos"></div>
+
+                    <h3 style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-main);margin-top:28px">
+                        本地资源检查
+                        <button class="nav-btn" type="button" style="padding:5px 10px;font-size:.78rem" onclick="App.resources.checkAll()">重新检查</button>
+                    </h3>
+                    <div id="resourceStatus" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);color:#94a3b8;font-size:.82rem;line-height:1.8">
+                        打开设置后可检查同目录下的音乐和视频文件。
+                    </div>
                 </div>
                 
                 <input type="file" id="fileVid" hidden accept="video/mp4" onchange="App.video.upload(this)">
-                <input type="file" id="fileAud" hidden accept="audio/mp3,audio/wav" onchange="App.audio.upload(this)">
+                <input type="file" id="fileAud" hidden accept="audio/*" onchange="App.audio.upload(this)">
             </div>
         </div>
     </div>
@@ -659,46 +707,283 @@
         const $ = s => document.querySelector(s);
         const $$ = s => document.querySelectorAll(s);
 
-        // 数据库管理
+        const MAX_POOL_ENTRIES = 5000;
+        const MAX_NAME_LENGTH = 100;
+        const MAX_WINNERS_PER_DRAW = 200;
+        const MAX_HISTORY_ENTRIES = 50;
+        const MAX_UNDO_BATCHES = 50;
+
+        // Static media files live beside index.html. Keep every built-in asset path here.
+        // The SVG brand mark and favicon are embedded in this HTML; no icons/ folder is required at runtime.
+        const RESOURCE_MANIFEST = Object.freeze({
+            audio: Object.freeze({
+                bgm2: Object.freeze({ name: 'BGM 2', path: 'bgm2.mp3' }),
+                bgm3: Object.freeze({ name: 'BGM 3', path: 'bgm3.mp3' })
+            }),
+            video: Object.freeze({
+                default: Object.freeze({ name: '默认视频', path: 'load.mp4' }),
+                v1: Object.freeze({ name: '开奖视频 1', path: 'load1.mp4' }),
+                v2: Object.freeze({ name: '备用视频', path: 'load2.mp4' })
+            })
+        });
+        const assetURL = path => new URL(path, document.baseURI).href;
+        const isBuiltinAudio = id => Object.prototype.hasOwnProperty.call(RESOURCE_MANIFEST.audio, id);
+        const isBuiltinVideo = id => Object.prototype.hasOwnProperty.call(RESOURCE_MANIFEST.video, id);
+
+        const createId = () => {
+            if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+                return globalThis.crypto.randomUUID();
+            }
+            return `lg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+        };
+        const hexToRgba = (hex, alpha = 0.4) => {
+            const value = String(hex || '#0f172a').replace('#', '');
+            const normalized = value.length === 3 ? value.split('').map(char => char + char).join('') : value;
+            const number = Number.parseInt(normalized, 16);
+            if (!Number.isFinite(number)) return `rgba(15,23,42,${alpha})`;
+            return `rgba(${(number >> 16) & 255},${(number >> 8) & 255},${number & 255},${alpha})`;
+        };
+
+        const normalizePeople = value => {
+            if (!Array.isArray(value)) return [];
+            const used = new Set();
+            const result = [];
+            for (const item of value.slice(0, MAX_POOL_ENTRIES)) {
+                const name = String(typeof item === 'string' ? item : item?.name ?? '').trim().slice(0, MAX_NAME_LENGTH);
+                if (!name) continue;
+                let id = typeof item === 'object' && item && typeof item.id === 'string' ? item.id.slice(0, 80) : '';
+                if (!id || used.has(id)) id = createId();
+                used.add(id);
+                result.push({ id, name });
+            }
+            return result;
+        };
+
+        const parsePoolText = (text, maxEntries = MAX_POOL_ENTRIES) => {
+            const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n');
+            const entries = [];
+            let skipped = 0;
+            for (const raw of lines) {
+                const name = raw.trim();
+                if (!name) continue;
+                if (name.length > MAX_NAME_LENGTH || entries.length >= Math.max(0, maxEntries)) {
+                    skipped++;
+                    continue;
+                }
+                entries.push({ id: createId(), name });
+            }
+            return { entries, skipped };
+        };
+
+        const secureRandomInt = maxExclusive => {
+            if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > 0x100000000) {
+                throw new RangeError('随机范围无效');
+            }
+            if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+                const range = 0x100000000;
+                const limit = Math.floor(range / maxExclusive) * maxExclusive;
+                const bucket = new Uint32Array(1);
+                do { globalThis.crypto.getRandomValues(bucket); } while (bucket[0] >= limit);
+                return bucket[0] % maxExclusive;
+            }
+            return Math.floor(Math.random() * maxExclusive);
+        };
+
+        /* LOTTERY_ENGINE_BEGIN */
+        const LotteryEngine = Object.freeze({
+            draw(pool, count, allowRepeat, randomInt = secureRandomInt) {
+                if (!Array.isArray(pool) || pool.length === 0) throw new Error('名单池为空');
+                if (!Number.isSafeInteger(count) || count < 1 || count > MAX_WINNERS_PER_DRAW) {
+                    throw new RangeError(`每轮抽取人数必须为 1–${MAX_WINNERS_PER_DRAW} 的整数`);
+                }
+                if (!allowRepeat && count > pool.length) throw new RangeError('抽取人数超过待抽人数');
+
+                const winners = [];
+                const removed = [];
+                if (allowRepeat) {
+                    for (let i = 0; i < count; i++) {
+                        const index = randomInt(pool.length);
+                        if (!Number.isInteger(index) || index < 0 || index >= pool.length) throw new Error('随机数生成器返回了无效索引');
+                        winners.push(pool[index]);
+                    }
+                    return { winners, remainingPool: pool.slice(), removed };
+                }
+
+                const candidates = pool.map((participant, originalIndex) => ({ participant, originalIndex }));
+                for (let i = 0; i < count; i++) {
+                    const index = randomInt(candidates.length);
+                    if (!Number.isInteger(index) || index < 0 || index >= candidates.length) throw new Error('随机数生成器返回了无效索引');
+                    const [selected] = candidates.splice(index, 1);
+                    winners.push(selected.participant);
+                    removed.push({ participant: selected.participant, originalIndex: selected.originalIndex });
+                }
+                return { winners, remainingPool: candidates.map(item => item.participant), removed };
+            },
+
+            undo(pool, drawn, batch) {
+                if (!batch || batch.undoable !== true || typeof batch.repeat !== 'boolean') {
+                    throw new Error('该轮记录缺少完整状态，不能安全撤销');
+                }
+                const restoredPool = pool.slice();
+                const restoredDrawn = drawn.slice();
+                if (!batch.repeat) {
+                    const winners = Array.isArray(batch.winners) ? batch.winners : [];
+                    const removed = Array.isArray(batch.removed) ? batch.removed : [];
+                    const winnerIds = new Set(winners.map(person => person?.id));
+                    const removedIds = new Set(removed.map(item => item?.participant?.id));
+                    const indices = new Set(removed.map(item => item?.originalIndex));
+                    const metadataValid = winners.length > 0 && removed.length === winners.length &&
+                        winnerIds.size === winners.length && removedIds.size === removed.length &&
+                        winners.every(person => person?.id && removedIds.has(person.id)) &&
+                        removed.every(item => item?.participant?.id && Number.isSafeInteger(item.originalIndex) && item.originalIndex >= 0 && item.originalIndex < pool.length + removed.length) &&
+                        indices.size === removed.length;
+                    if (!metadataValid) throw new Error('本轮撤销数据不完整，已拒绝修改名单');
+                    const removedInOriginalOrder = [...removed].sort((a, b) => a.originalIndex - b.originalIndex);
+                    for (const item of removedInOriginalOrder) {
+                        const person = item.participant;
+                        if (!person || !person.id || !removedIds.has(person.id)) continue;
+                        if (!restoredPool.some(existing => existing.id === person.id)) {
+                            restoredPool.splice(Math.min(Math.max(0, item.originalIndex | 0), restoredPool.length), 0, person);
+                        }
+                    }
+                    return {
+                        pool: restoredPool,
+                        drawn: restoredDrawn.filter(person => !winnerIds.has(person.id))
+                    };
+                }
+                return { pool: restoredPool, drawn: restoredDrawn };
+            }
+        });
+        /* LOTTERY_ENGINE_END */
+        window.LotteryEngine = LotteryEngine;
+
+        const readStoredJSON = key => {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw === null ? null : JSON.parse(raw);
+            } catch (error) {
+                console.warn(`读取本地数据失败：${key}`, error);
+                return null;
+            }
+        };
+
+        const normalizeBatch = (batch, index) => {
+            if (Array.isArray(batch)) {
+                return {
+                    id: `legacy-${index}-${createId()}`,
+                    repeat: null,
+                    winners: normalizePeople(batch),
+                    removed: [],
+                    prize: '',
+                    createdAt: null,
+                    undoable: false,
+                    legacy: true
+                };
+            }
+            if (!batch || typeof batch !== 'object') return null;
+            const winners = normalizePeople(batch.winners);
+            if (!winners.length) return null;
+            const repeat = typeof batch.repeat === 'boolean' ? batch.repeat : null;
+            const removed = Array.isArray(batch.removed) ? batch.removed.map(item => ({
+                participant: normalizePeople([item?.participant])[0],
+                originalIndex: Number.isSafeInteger(item?.originalIndex) ? item.originalIndex : -1
+            })).filter(item => item.participant) : [];
+            const winnerIds = new Set(winners.map(person => person.id));
+            const removedIds = new Set(removed.map(item => item.participant.id));
+            const indices = new Set(removed.map(item => item.originalIndex));
+            const completeUndoData = winners.length > 0 && removed.length === winners.length &&
+                winnerIds.size === winners.length && removedIds.size === removed.length &&
+                winners.every(person => removedIds.has(person.id)) &&
+                removed.every(item => item.originalIndex >= 0) && indices.size === removed.length;
+            const undoable = batch.undoable === true && (repeat === true ? removed.length === 0 : repeat === false && completeUndoData);
+            return {
+                id: String(batch.id || `batch-${index}-${createId()}`).slice(0, 100),
+                repeat,
+                winners,
+                removed,
+                prize: String(batch.prize || '').slice(0, 120),
+                createdAt: Number(batch.createdAt) || null,
+                undoable,
+                legacy: batch.legacy === true
+            };
+        };
+
+        // IndexedDB 只用于用户上传的媒体；核心抽奖数据另存于 localStorage。
         const DB = {
             db: null,
+            available: false,
             init() {
-                return new Promise(r => {
-                    const req = indexedDB.open('LuckyGalaxyDB', 2);
-                    req.onupgradeneeded = e => { 
-                        const db = e.target.result;
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) return reject(new Error('当前环境不支持 IndexedDB'));
+                    let request;
+                    try { request = indexedDB.open('LuckyGalaxyDB', 2); }
+                    catch (error) { return reject(error); }
+                    request.onupgradeneeded = event => {
+                        const db = event.target.result;
                         if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
                         if (!db.objectStoreNames.contains('audios')) db.createObjectStore('audios', { keyPath: 'id' });
-                        // 新增资源缓存存储
                         if (!db.objectStoreNames.contains('resourceCache')) db.createObjectStore('resourceCache', { keyPath: 'id' });
                     };
-                    req.onsuccess = e => { this.db = e.target.result; r(); };
+                    request.onsuccess = event => {
+                        this.db = event.target.result;
+                        this.available = true;
+                        this.db.onversionchange = () => this.db.close();
+                        resolve();
+                    };
+                    request.onerror = () => reject(request.error || new Error('数据库初始化失败'));
+                    request.onblocked = () => reject(new Error('数据库升级被其他页面阻止，请关闭其他 Lucky Galaxy 页面后重试'));
                 });
             },
-            getAll: (store) => new Promise(r => {
-                const tx = DB.db.transaction(store, 'readonly');
-                tx.objectStore(store).getAll().onsuccess = e => r(e.target.result);
-            }),
-            put: (store, v) => new Promise((resolve, reject) => {
-                const tx = DB.db.transaction(store, 'readwrite');
-                const req = tx.objectStore(store).put(v);
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject();
-                req.onerror = () => reject();
-            }),
-            del: (store, id) => new Promise((resolve, reject) => {
-                const tx = DB.db.transaction(store, 'readwrite');
-                const req = tx.objectStore(store).delete(id);
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject();
-            }),
-            get: (store, id) => new Promise((resolve, reject) => {
-                const tx = DB.db.transaction(store, 'readonly');
-                const req = tx.objectStore(store).get(id);
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject();
-            })
+            getAll(store) {
+                if (!this.db) return Promise.resolve([]);
+                return new Promise((resolve, reject) => {
+                    let tx;
+                    try { tx = this.db.transaction(store, 'readonly'); }
+                    catch (error) { return reject(error); }
+                    const request = tx.objectStore(store).getAll();
+                    request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+                    request.onerror = () => reject(request.error || new Error('读取媒体列表失败'));
+                    tx.onabort = () => reject(tx.error || new Error('读取事务中断'));
+                });
+            },
+            put(store, value) {
+                if (!this.db) return Promise.reject(new Error('媒体数据库不可用'));
+                return new Promise((resolve, reject) => {
+                    let tx;
+                    try { tx = this.db.transaction(store, 'readwrite'); }
+                    catch (error) { return reject(error); }
+                    tx.objectStore(store).put(value);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error || new Error('保存媒体失败'));
+                    tx.onabort = () => reject(tx.error || new Error('保存媒体事务中断'));
+                });
+            },
+            del(store, id) {
+                if (!this.db) return Promise.reject(new Error('媒体数据库不可用'));
+                return new Promise((resolve, reject) => {
+                    let tx;
+                    try { tx = this.db.transaction(store, 'readwrite'); }
+                    catch (error) { return reject(error); }
+                    tx.objectStore(store).delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error || new Error('删除媒体失败'));
+                    tx.onabort = () => reject(tx.error || new Error('删除媒体事务中断'));
+                });
+            },
+            get(store, id) {
+                if (!this.db) return Promise.resolve(undefined);
+                return new Promise((resolve, reject) => {
+                    let tx;
+                    try { tx = this.db.transaction(store, 'readonly'); }
+                    catch (error) { return reject(error); }
+                    const request = tx.objectStore(store).get(id);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error || new Error('读取媒体资源失败'));
+                    tx.onabort = () => reject(tx.error || new Error('读取事务中断'));
+                });
+            }
         };
+
 
         const App = {
             state: { 
@@ -708,7 +993,7 @@
                 history: [], 
                 theme: 'blue', 
                 vidId: 'default', 
-                bgmId: 'bgm1', 
+                bgmId: 'bgm2', 
                 isMuted: false, 
                 eventTitle: '', 
                 nextLabel: '下一轮',
@@ -721,102 +1006,378 @@
                 gold: { c: '#fbbf24', bg: '#1e1a0f', g2:'#fde68a', name: '黑金' },
                 purp: { c: '#d946ef', bg: '#1a0b2e', g2:'#f5d0fe', name: '赛博紫' }
             },
+            resources: {
+                checkPromise: null,
+                probe(type, path) {
+                    return new Promise(resolve => {
+                        const media = document.createElement(type);
+                        let completed = false;
+                        const timer = setTimeout(() => finish(false, '检测超时'), 8000);
+                        const finish = (ok, reason = '') => {
+                            if (completed) return;
+                            completed = true;
+                            clearTimeout(timer);
+                            media.removeAttribute('src');
+                            try { media.load(); } catch (_) {}
+                            resolve({ type, path, ok, reason });
+                        };
+                        media.preload = 'metadata';
+                        if (type === 'video') media.muted = true;
+                        media.addEventListener('loadedmetadata', () => finish(true), { once: true });
+                        media.addEventListener('error', () => finish(false, '文件缺失、无法读取或编码不受支持'), { once: true });
+                        try {
+                            media.src = assetURL(path);
+                            media.load();
+                        } catch (error) {
+                            finish(false, error.message || '无法加载');
+                        }
+                    });
+                },
+                async checkAll() {
+                    if (this.checkPromise) return this.checkPromise;
+                    const panel = $('#resourceStatus');
+                    if (panel) panel.textContent = '正在检查音乐和视频文件……';
+                    this.checkPromise = (async () => {
+                        const entries = [
+                            ...Object.values(RESOURCE_MANIFEST.audio).map(item => ({ type: 'audio', path: item.path })),
+                            ...Object.values(RESOURCE_MANIFEST.video).map(item => ({ type: 'video', path: item.path }))
+                        ];
+                        const results = await Promise.all(entries.map(item => this.probe(item.type, item.path)));
+                        if (panel?.isConnected) {
+                            const fragment = document.createDocumentFragment();
+                            results.forEach(result => {
+                                const row = document.createElement('div');
+                                row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;align-items:flex-start';
+                                const path = document.createElement('span');
+                                path.textContent = result.path;
+                                path.style.cssText = 'color:#CBD5E1;overflow-wrap:anywhere';
+                                const status = document.createElement('span');
+                                status.textContent = result.ok ? '可读取' : '未通过';
+                                status.style.cssText = `flex:0 0 auto;color:${result.ok ? '#5EEAD4' : '#FCA5A5'};font-weight:700`;
+                                if (!result.ok) status.title = result.reason;
+                                row.append(path, status);
+                                fragment.appendChild(row);
+                            });
+                            const summary = document.createElement('div');
+                            const passed = results.filter(item => item.ok).length;
+                            summary.textContent = `检测完成：${passed}/${results.length} 项可读取。失败项请检查文件名、目录和媒体编码。`;
+                            summary.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);color:#94A3B8';
+                            fragment.appendChild(summary);
+                            panel.replaceChildren(fragment);
+                        }
+                        return results;
+                    })().finally(() => { this.checkPromise = null; });
+                    return this.checkPromise;
+                }
+            },
             init: async () => {
-                await DB.init();
-                const load = k => { try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
-                const s = App.state;
-                const savedPool = load('pool');
-                if (!savedPool || (savedPool.length === 0 && (!load('drawn') || load('drawn').length === 0))) {
-                    s.pool = Array.from({length: 35}, (_, i) => String(i + 1));
-                } else { s.pool = savedPool || []; }
-
-                s.drawn = load('drawn') || [];
-                s.batches = load('batches') || [];
-                s.history = load('history') || [];
-                s.theme = load('theme') || 'blue';
-                s.vidId = load('vidId') || 'default';
-                s.bgmId = load('bgmId') || 'bgm1';
-                s.isMuted = load('isMuted') || false; 
-                s.eventTitle = localStorage.getItem('eventTitle');
-                if(!s.eventTitle) s.eventTitle = "幸运星系 · 星际回响";
-                s.nextLabel = localStorage.getItem('nextLabel') || 'NEXT DRAW'; 
-                
-                const ti = $('#inpMainTitle');
-                if(ti) { 
-                    ti.value = s.eventTitle; 
-                    setTimeout(() => App.ui.autoResizeTitle(ti), 0);
+                try {
+                    await DB.init();
+                } catch (error) {
+                    console.warn('媒体数据库不可用，应用将以无上传媒体模式运行：', error);
+                    DB.db = null;
+                    DB.available = false;
                 }
 
-                $('#txtPool').value = s.pool.join('\n');
-                $('#checkVideo').checked = (load('vidEnabled') !== false);
-                $('#txtPool').addEventListener('input', e => {
-                    const txt = e.target.value;
-                    s.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
-                    // 数据验证和清理
-                    s.pool = s.pool.filter((item, index, arr) => {
-                        if(typeof item !== 'string') return false;
-                        const trimmed = item.trim();
-                        return trimmed.length > 0 && trimmed.length <= 100; // 限制单行长度
-                    });
-                    
-                    App.data.save();
+                const s = App.state;
+                const saved = readStoredJSON('luckyGalaxyState');
+                const legacyPool = readStoredJSON('pool');
+                const legacyDrawn = readStoredJSON('drawn');
+                const legacyBatches = readStoredJSON('batches');
+                const legacyHistory = readStoredJSON('history');
+                const hasLegacyPool = (() => { try { return localStorage.getItem('pool') !== null; } catch (_) { return false; } })();
+
+                if (saved && saved.schemaVersion >= 3) {
+                    s.drawn = normalizePeople(saved.drawn).slice(0, MAX_POOL_ENTRIES);
+                    s.pool = normalizePeople(saved.pool).slice(0, Math.max(0, MAX_POOL_ENTRIES - s.drawn.length));
+                    s.batches = (Array.isArray(saved.batches) ? saved.batches : []).map(normalizeBatch).filter(Boolean).slice(-MAX_UNDO_BATCHES);
+                    s.history = Array.isArray(saved.history) ? saved.history.slice(0, MAX_HISTORY_ENTRIES).map((item, index) => ({
+                        id: String(item?.id || `history-${index}-${createId()}`).slice(0, 100),
+                        batchId: String(item?.batchId || item?.id || '').slice(0, 100),
+                        t: String(item?.t || '').slice(0, 80),
+                        p: String(item?.p || '').slice(0, 120),
+                        n: String(item?.n || '').slice(0, MAX_WINNERS_PER_DRAW * (MAX_NAME_LENGTH + 2))
+                    })) : [];
+                } else {
+                    // 兼容 2.1 旧版数据；旧版批次未保存抽取模式，因此保留记录但禁用不安全的撤销。
+                    const poolExists = hasLegacyPool && Array.isArray(legacyPool);
+                    const drawnExists = Array.isArray(legacyDrawn);
+                    s.pool = poolExists ? normalizePeople(legacyPool) : (!drawnExists || legacyDrawn.length === 0 ? normalizePeople(Array.from({length: 35}, (_, i) => String(i + 1))) : []);
+                    s.drawn = normalizePeople(drawnExists ? legacyDrawn : []).slice(0, MAX_POOL_ENTRIES);
+                    s.pool = s.pool.slice(0, Math.max(0, MAX_POOL_ENTRIES - s.drawn.length));
+                    s.batches = (Array.isArray(legacyBatches) ? legacyBatches : []).map(normalizeBatch).filter(Boolean).slice(-MAX_UNDO_BATCHES);
+                    s.history = Array.isArray(legacyHistory) ? legacyHistory.slice(0, MAX_HISTORY_ENTRIES).map((item, index) => {
+                        const correspondingBatch = s.batches[s.batches.length - 1 - index];
+                        return {
+                            id: String(item?.id || `legacy-history-${index}-${createId()}`).slice(0, 100),
+                            batchId: String(item?.batchId || correspondingBatch?.id || '').slice(0, 100),
+                            t: String(item?.t || '').slice(0, 80),
+                            p: String(item?.p || '').slice(0, 120),
+                            n: String(item?.n || '').slice(0, MAX_WINNERS_PER_DRAW * (MAX_NAME_LENGTH + 2))
+                        };
+                    }) : [];
+                }
+
+                const legacyTheme = (() => { try { return localStorage.getItem('theme'); } catch (_) { return null; } })();
+                const validTheme = Object.prototype.hasOwnProperty.call(App.themes, saved?.theme) ? saved.theme : legacyTheme;
+                s.theme = Object.prototype.hasOwnProperty.call(App.themes, validTheme) ? validTheme : 'blue';
+                s.vidId = String(saved?.vidId || (() => { try { return localStorage.getItem('vidId'); } catch (_) { return null; } })() || 'default');
+                const storedBgmId = String(saved?.bgmId || (() => { try { return localStorage.getItem('bgmId'); } catch (_) { return null; } })() || 'bgm2');
+                // BGM 1 does not exist in the supplied resource set; migrate old settings safely.
+                s.bgmId = storedBgmId === 'bgm1' ? 'bgm2' : storedBgmId;
+                s.isMuted = typeof saved?.isMuted === 'boolean' ? saved.isMuted : readStoredJSON('isMuted') === true;
+                s.eventTitle = String(saved?.eventTitle ?? (() => { try { return localStorage.getItem('eventTitle'); } catch (_) { return ''; } })() ?? '幸运星系 · 星际回响').slice(0, 120) || '幸运星系 · 星际回响';
+                s.nextLabel = String(saved?.nextLabel || (() => { try { return localStorage.getItem('nextLabel'); } catch (_) { return ''; } })() || 'NEXT DRAW').slice(0, 40);
+
+                const ti = $('#inpMainTitle');
+                if (ti) {
+                    ti.value = s.eventTitle;
+                    setTimeout(() => App.ui.autoResizeTitle(ti), 0);
+                }
+                $('#txtPool').value = s.pool.map(person => person.name).join('\n');
+                $('#checkVideo').checked = saved?.vidEnabled !== false && readStoredJSON('vidEnabled') !== false;
+
+                $('#txtPool').addEventListener('input', event => {
+                    if (s.isDrawing) return;
+                    const parsed = parsePoolText(event.target.value, MAX_POOL_ENTRIES - s.drawn.length);
+                    const previousPool = s.pool;
+                    const previousBatches = s.batches;
+                    const hadUndoableBatches = s.batches.some(batch => batch.undoable);
+                    s.pool = parsed.entries;
+                    // 人工重写名单会改变参与者身份，旧批次不再具备安全恢复条件。
+                    s.batches = s.batches.map(batch => ({ ...batch, undoable: false }));
+                    App.data.scheduleSave();
                     App.ui.refreshInfo();
-                    // 同步数量限制
                     App.ui.syncCount('bottom');
+                    if (parsed.skipped) App.ui.toast(`已跳过 ${parsed.skipped} 行无效或超限内容`);
+                    else if (hadUndoableBatches) App.ui.toast('名单已修改，旧轮次保留记录但不再支持撤销');
                 });
 
                 App.ui.applyTheme(s.theme);
-                App.canvas.init(); 
+                try { App.canvas.init(); } catch (error) { console.warn('星空背景初始化失败：', error); }
                 App.ui.refreshInfo();
-                App.ui.renderHistory(); 
-                App.ui.updatePreview(); 
-                
-                // 并行预加载音视频资源
-                await Promise.all([
-                    App.video.preload(),
-                    App.audio.init()
-                ]);
-                
+                App.ui.renderHistory();
+                App.ui.updatePreview();
+
+                // 音视频属于可选增强：后台预加载，不阻塞抽奖主界面和事件绑定。
+                Promise.allSettled([App.video.preload(), App.audio.init()]).then(startupTasks => {
+                    startupTasks.forEach(result => {
+                        if (result.status === 'rejected') console.warn('可选媒体资源初始化失败：', result.reason);
+                    });
+                    if ($('#overlay_settings')?.classList.contains('open')) App.ui.renderSettings();
+                });
+
                 document.addEventListener('fullscreenchange', App.ui.updateFSIcon);
-                document.addEventListener('dblclick', (e) => {
-                    if(e.target.closest('input, textarea, button, .opt-card, .drawer, .modal, .video-wrapper')) return;
+                document.addEventListener('dblclick', event => {
+                    if (event.target.closest('input, textarea, button, .opt-card, .drawer, .modal, .video-wrapper')) return;
                     document.body.classList.toggle('ui-stealth');
                 });
-                document.addEventListener('click', () => { App.audio.tryAutoPlay(); });
+                document.addEventListener('click', () => App.audio.tryAutoPlay(), { passive: true });
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        App.data.flushSave();
+                        App.canvas.pause();
+                        if (App.video.finishCurrent) App.video.finishCurrent();
+                    } else if (App.canvas.ctx) {
+                        App.canvas.loop();
+                    }
+                });
+                window.addEventListener('pagehide', () => App.data.flushSave());
+                $('#txtPool').addEventListener('blur', () => { App.data.flushSave(); $('#txtPool').value = s.pool.map(person => person.name).join('\n'); });
+
+                if (!DB.available) App.ui.toast('核心抽奖功能正常；媒体上传/缓存暂不可用');
+                if (!saved) App.data.save();
             },
             data: {
+                saveTimer: null,
+                legacyKeysCleaned: false,
                 save: () => {
                     const s = App.state;
-                    localStorage.setItem('pool', JSON.stringify(s.pool));
-                    localStorage.setItem('drawn', JSON.stringify(s.drawn));
-                    localStorage.setItem('batches', JSON.stringify(s.batches));
-                    localStorage.setItem('history', JSON.stringify(s.history));
-                    localStorage.setItem('theme', s.theme);
-                    localStorage.setItem('vidId', s.vidId);
-                    localStorage.setItem('vidEnabled', $('#checkVideo').checked);
-                    localStorage.setItem('bgmId', s.bgmId);
-                    localStorage.setItem('isMuted', s.isMuted);
-                    localStorage.setItem('eventTitle', s.eventTitle);
-                    localStorage.setItem('nextLabel', s.nextLabel);
+                    const payload = {
+                        schemaVersion: 3,
+                        pool: s.pool,
+                        drawn: s.drawn,
+                        batches: s.batches.slice(-MAX_UNDO_BATCHES),
+                        history: s.history.slice(0, MAX_HISTORY_ENTRIES),
+                        theme: s.theme,
+                        vidId: s.vidId,
+                        bgmId: s.bgmId,
+                        isMuted: s.isMuted,
+                        eventTitle: s.eventTitle,
+                        nextLabel: s.nextLabel,
+                        vidEnabled: $('#checkVideo') ? $('#checkVideo').checked : true
+                    };
+                    try {
+                        // 核心数据只写入一个版本化键，确保名单、批次和历史记录原子一致。
+                        localStorage.setItem('luckyGalaxyState', JSON.stringify(payload));
+                        // 新版数据首次安全落盘后清理旧版重复缓存，之后不再重复执行清理。
+                        if (!App.data.legacyKeysCleaned) {
+                            for (const key of ['pool', 'drawn', 'batches', 'history', 'theme', 'vidId', 'bgmId', 'isMuted', 'vidEnabled', 'eventTitle', 'nextLabel']) {
+                                try { localStorage.removeItem(key); } catch (_) {}
+                            }
+                            App.data.legacyKeysCleaned = true;
+                        }
+                        return true;
+                    } catch (error) {
+                        console.error('保存抽奖数据失败：', error);
+                        App.ui.toast('保存失败：浏览器存储空间不足或已被禁用，本次操作未提交');
+                        return false;
+                    }
+                },
+                scheduleSave: () => {
+                    clearTimeout(App.data.saveTimer);
+                    App.data.saveTimer = setTimeout(() => {
+                        App.data.saveTimer = null;
+                        App.data.save();
+                    }, 250);
+                },
+                flushSave: () => {
+                    clearTimeout(App.data.saveTimer);
+                    App.data.saveTimer = null;
+                    return App.data.save();
+                },
+                exportBackup: () => {
+                    const s = App.state;
+                    const backup = {
+                        app: 'Lucky Galaxy',
+                        backupVersion: 1,
+                        exportedAt: new Date().toISOString(),
+                        mediaIncluded: false,
+                        note: '本备份包含名单、中奖状态、抽奖历史和设置；不包含 IndexedDB 中上传的音视频文件。',
+                        state: {
+                            schemaVersion: 3,
+                            pool: s.pool,
+                            drawn: s.drawn,
+                            batches: s.batches.slice(-MAX_UNDO_BATCHES),
+                            history: s.history.slice(0, MAX_HISTORY_ENTRIES),
+                            theme: s.theme,
+                            vidId: s.vidId,
+                            bgmId: s.bgmId,
+                            isMuted: s.isMuted,
+                            eventTitle: s.eventTitle,
+                            nextLabel: s.nextLabel,
+                            vidEnabled: $('#checkVideo') ? $('#checkVideo').checked : true
+                        }
+                    };
+                    try {
+                        App.data.flushSave();
+                        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `Lucky-Galaxy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                        App.ui.toast('备份文件已生成；上传的音视频不包含在内');
+                    } catch (error) {
+                        console.error('导出备份失败：', error);
+                        App.ui.toast('备份导出失败，请检查浏览器下载权限');
+                    }
+                },
+                importBackup: async input => {
+                    const file = input.files && input.files[0];
+                    input.value = '';
+                    if (!file) return;
+                    if (file.size > 8 * 1024 * 1024) return App.ui.toast('备份文件超过 8 MB，已拒绝导入');
+                    if (App.state.isDrawing) return App.ui.toast('开奖期间不能导入备份');
+                    try {
+                        const backup = JSON.parse(await file.text());
+                        const source = backup && backup.app === 'Lucky Galaxy' && backup.backupVersion === 1 ? backup.state : null;
+                        if (!source || source.schemaVersion !== 3) throw new Error('备份格式或版本不受支持');
+                        if (!Array.isArray(source.pool) || !Array.isArray(source.drawn) || !Array.isArray(source.batches) || !Array.isArray(source.history)) {
+                            throw new Error('备份数据结构不完整');
+                        }
+                        if (source.pool.length + source.drawn.length > MAX_POOL_ENTRIES) throw new Error(`名单总数不能超过 ${MAX_POOL_ENTRIES} 人`);
+                        if (source.batches.length > 500 || source.history.length > 500) throw new Error('备份中的历史记录数量异常');
+                        const pool = normalizePeople(source.pool);
+                        const drawn = normalizePeople(source.drawn);
+                        if (pool.length !== source.pool.length || drawn.length !== source.drawn.length) throw new Error('备份包含空白或无效名单');
+                        const allIds = new Set();
+                        for (const person of [...pool, ...drawn]) {
+                            if (allIds.has(person.id)) throw new Error('备份中存在重复参与者 ID，无法安全恢复');
+                            allIds.add(person.id);
+                        }
+                        const batches = source.batches.map(normalizeBatch).filter(Boolean).slice(-MAX_UNDO_BATCHES);
+                        const history = source.history.slice(0, MAX_HISTORY_ENTRIES).map((item, index) => ({
+                            id: String(item?.id || `import-history-${index}-${createId()}`).slice(0, 100),
+                            batchId: String(item?.batchId || item?.id || '').slice(0, 100),
+                            t: String(item?.t || '').slice(0, 80),
+                            p: String(item?.p || '').slice(0, 120),
+                            n: String(item?.n || '').slice(0, MAX_WINNERS_PER_DRAW * (MAX_NAME_LENGTH + 2))
+                        }));
+                        const [availableAudios, availableVideos] = await Promise.all([
+                            DB.getAll('audios').catch(() => []),
+                            DB.getAll('videos').catch(() => [])
+                        ]);
+                        App.audio.userAuds = availableAudios;
+                        App.video.userVids = availableVideos;
+                        const validTheme = Object.prototype.hasOwnProperty.call(App.themes, source.theme) ? source.theme : 'blue';
+                        const importedBgmId = String(source.bgmId || 'bgm2') === 'bgm1' ? 'bgm2' : String(source.bgmId || 'bgm2');
+                        const importedVideoId = String(source.vidId || 'default');
+                        const audioExists = isBuiltinAudio(importedBgmId) || availableAudios.some(item => item.id === importedBgmId);
+                        const videoExists = isBuiltinVideo(importedVideoId) || availableVideos.some(item => item.id === importedVideoId);
+                        const previous = {
+                            pool: App.state.pool, drawn: App.state.drawn, batches: App.state.batches, history: App.state.history,
+                            theme: App.state.theme, vidId: App.state.vidId, bgmId: App.state.bgmId,
+                            isMuted: App.state.isMuted, eventTitle: App.state.eventTitle, nextLabel: App.state.nextLabel,
+                            vidEnabled: $('#checkVideo').checked
+                        };
+                        Object.assign(App.state, {
+                            pool, drawn, batches, history,
+                            theme: validTheme,
+                            vidId: videoExists ? importedVideoId : 'default',
+                            bgmId: audioExists ? importedBgmId : 'bgm2',
+                            isMuted: source.isMuted === true,
+                            eventTitle: String(source.eventTitle || '幸运星系 · 星际回响').slice(0, 120),
+                            nextLabel: String(source.nextLabel || 'NEXT DRAW').slice(0, 40)
+                        });
+                        $('#checkVideo').checked = source.vidEnabled !== false;
+                        if (!App.data.save()) {
+                            Object.assign(App.state, previous);
+                            $('#checkVideo').checked = previous.vidEnabled;
+                            return;
+                        }
+                        $('#txtPool').value = pool.map(person => person.name).join('\n');
+                        $('#inpMainTitle').value = App.state.eventTitle;
+                        $('#inpSetTitle').value = App.state.eventTitle;
+                        App.ui.autoResizeTitle($('#inpMainTitle'));
+                        App.ui.applyTheme(validTheme);
+                        App.audio.updateIcon();
+                        App.audio.loadCurrent();
+                        $('#stage').replaceChildren();
+                        App.ui.refreshInfo();
+                        App.ui.renderHistory();
+                        App.ui.updatePreview();
+                        App.ui.resetStealth();
+                        App.ui.toast('备份恢复完成；如原设备有上传媒体，请单独迁移媒体文件');
+                    } catch (error) {
+                        console.error('导入备份失败：', error);
+                        App.ui.toast(error.message || '备份文件无效，未修改当前数据');
+                    }
                 }
             },
             canvas: { 
                 ctx: null, bodies: [], width: 0, height: 0, animId: null,
+                fadeFill: 'rgba(15,23,42,0.4)', dpr: 1,
                 planetColors: [['#3b82f6', '#1d4ed8'], ['#ef4444', '#991b1b'], ['#a855f7', '#6b21a8'], ['#fbbf24', '#b45309']],
                 init() {
                     const cvs = $('#bgCanvas');
                     this.ctx = cvs.getContext('2d');
                     const resize = () => {
-                        const dpr = window.devicePixelRatio || 1;
+                        // 限制 DPR，避免 4K/高倍率屏幕创建过大的动画画布。
+                        this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
                         this.width = window.innerWidth;
                         this.height = window.innerHeight;
-                        cvs.width = this.width * dpr;
-                        cvs.height = this.height * dpr;
-                        this.ctx.scale(dpr, dpr);
+                        cvs.width = Math.round(this.width * this.dpr);
+                        cvs.height = Math.round(this.height * this.dpr);
+                        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
                     };
-                    window.addEventListener('resize', resize);
+                    window.addEventListener('resize', resize, { passive: true });
                     resize();
-                    for(let i=0; i<600; i++) this.addBody(true);
+                    const density = window.innerWidth < 700 ? 240 : 480;
+                    for (let i = 0; i < density; i++) this.addBody(true);
                     this.loop();
                 },
                 addBody(initParams = false) {
@@ -834,11 +1395,17 @@
                     this.bodies.push(body);
                     return body;
                 },
+                pause() {
+                    if (this.animId !== null) cancelAnimationFrame(this.animId);
+                    this.animId = null;
+                },
                 loop() {
+                    if (!this.ctx || document.hidden) { this.animId = null; return; }
                     const { ctx, width, height, bodies } = this;
                     const cx = width / 2;
                     const cy = height / 2;
-                    ctx.fillStyle = "rgba(15, 23, 42, 0.4)"; 
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = this.fadeFill;
                     ctx.fillRect(0, 0, width, height);
                     for (let i = bodies.length - 1; i >= 0; i--) {
                         let b = bodies[i];
@@ -863,216 +1430,233 @@
                             if(b.type === 1 && b.z < 1000) { ctx.shadowBlur = 10; ctx.shadowColor = "white"; ctx.fill(); ctx.shadowBlur = 0; }
                         }
                     }
+                    ctx.globalAlpha = 1;
                     this.animId = requestAnimationFrame(() => this.loop());
                 }
             },
 
             logic: {
-                adjustCount: (delta) => {
+                adjustCount: delta => {
                     const input = $('#inpCount');
-                    if(!input) return;
-                    
-                    let val = parseInt(input.value) || 1;
-                    val += delta;
-                    if (val < 1) val = 1;
-                    
-                    const isRepeat = $('#checkRepeat').checked;
-                    if(!isRepeat && val > App.state.pool.length) {
-                        val = Math.max(1, App.state.pool.length);
-                        if(val !== parseInt(input.value)) {
-                            App.ui.toast(`数量已调整，池内仅 ${val} 人`);
-                        }
+                    if (!input) return;
+                    let value = Number.parseInt(input.value, 10);
+                    if (!Number.isFinite(value)) value = 1;
+                    value = Math.max(1, Math.min(MAX_WINNERS_PER_DRAW, value + delta));
+                    if (!$('#checkRepeat').checked && App.state.pool.length && value > App.state.pool.length) {
+                        value = App.state.pool.length;
                     }
-                    
-                    input.value = val;
+                    input.value = value;
                     App.ui.syncCount('bottom');
                 },
-                setCount: (n) => {
+                setCount: value => {
                     const input = $('#inpCount');
+                    if (!input) return;
                     const chips = $$('.chip');
-                    chips.forEach(c => c.classList.remove('active-chip'));
-                    if (n === 'all') { 
-                        input.value = Math.max(1, App.state.pool.length); 
-                        if(chips[1]) chips[1].classList.add('active-chip');
-                    } else { 
-                        input.value = n; 
-                        if(n===1 && chips[0]) chips[0].classList.add('active-chip');
-                    }
+                    chips.forEach(chip => chip.classList.remove('active-chip'));
+                    let count = value === 'all' ? App.state.pool.length : Number(value);
+                    if (!Number.isSafeInteger(count) || count < 1) count = 1;
+                    count = Math.min(count, MAX_WINNERS_PER_DRAW);
+                    if (!$('#checkRepeat').checked && App.state.pool.length) count = Math.min(count, App.state.pool.length);
+                    input.value = count;
+                    if (value === 'all' && chips[1]) chips[1].classList.add('active-chip');
+                    else if (count === 1 && chips[0]) chips[0].classList.add('active-chip');
                     App.ui.syncCount('bottom');
                 },
                 start: async () => {
-                    // 检查是否处于隐身模式或打开了模态框
-                    if(document.body.classList.contains('ui-stealth') || $('.overlay.open')) {
-                        return;
-                    }
-                    
-                    // 防止快速连续点击和重复抽奖
+                    if (document.body.classList.contains('ui-stealth') || $('.overlay.open')) return;
                     const s = App.state;
-                    if(s.isDrawing) {
-                        return; // 正在抽奖中，忽略新请求
-                    }
-                    
-                    s.isDrawing = true;
-                    
-                    // 按钮状态管理
-                    const btn = $('.btn-start');
-                    const originalText = btn.querySelector('span:last-child').textContent;
-                    btn.querySelector('span:last-child').textContent = '抽奖中...';
-                    btn.disabled = true;
-                    
+                    if (s.isDrawing) return;
+
                     const countInput = $('#inpCount');
-                    const count = parseInt(countInput.value) || 1;
-                    const isRepeat = $('#checkRepeat').checked;
-                    
-                    // 输入验证
-                    if(isNaN(count) || count < 1) {
-                        App.ui.toast('请输入有效的抽取数量！');
-                        s.isDrawing = false;
-                        btn.disabled = false;
-                        btn.querySelector('span:last-child').textContent = originalText;
+                    const count = Number(countInput?.value);
+                    const allowRepeat = $('#checkRepeat').checked;
+                    const prize = String($('#inpPrize').value || '幸运之星').trim().slice(0, 120) || '幸运之星';
+
+                    if (!Number.isSafeInteger(count) || count < 1 || count > MAX_WINNERS_PER_DRAW) {
+                        App.ui.toast(`请输入 1–${MAX_WINNERS_PER_DRAW} 之间的整数`);
                         return;
                     }
-                    
-                    if(s.pool.length === 0) {
-                        App.ui.toast('池子里没名字啦！请先添加名单。');
-                        s.isDrawing = false;
-                        btn.disabled = false;
-                        btn.querySelector('span:last-child').textContent = originalText;
+                    if (!s.pool.length) {
+                        App.ui.toast('待抽名单为空，请先添加名单');
                         return;
                     }
-                    
-                    if(s.pool.length < count && !isRepeat) {
-                        App.ui.toast(`人数不足！池内仅 ${s.pool.length} 人`);
-                        s.isDrawing = false;
-                        btn.disabled = false;
-                        btn.querySelector('span:last-child').textContent = originalText;
+                    if (!allowRepeat && count > s.pool.length) {
+                        App.ui.toast(`人数不足：待抽名单仅有 ${s.pool.length} 人`);
                         return;
                     }
 
-                    const winners = [];
-                    const tempPool = [...s.pool];
-                    
-                    // 抽奖逻辑
-                    for(let i=0; i<count; i++) {
-                        if(tempPool.length === 0) break;
-                        const idx = Math.floor(Math.random() * tempPool.length);
-                        winners.push(tempPool[idx]);
-                        // 仅在不允许重复抽取时移除已中奖者
-                        if(!isRepeat) tempPool.splice(idx, 1);
-                    }
+                    const btn = $('.btn-start');
+                    const label = btn?.querySelector('span:last-child');
+                    const originalText = label?.textContent || '开始抽取';
+                    const controls = [$('#inpCount'), $('#inpPrize'), $('#checkRepeat'), $('#txtPool')].filter(Boolean);
+                    const previous = { pool: s.pool, drawn: s.drawn, batches: s.batches, history: s.history };
+                    let committed = false;
+                    let winners = [];
 
-                    if(winners.length === 0) {
-                        App.ui.toast('抽奖失败，请重试！');
-                        s.isDrawing = false;
-                        btn.disabled = false;
-                        btn.querySelector('span:last-child').textContent = originalText;
-                        return;
-                    }
+                    s.isDrawing = true;
+                    if (btn) { btn.disabled = true; }
+                    if (label) label.textContent = '抽奖中...';
+                    controls.forEach(control => { control.disabled = true; });
 
-                    // 更新状态
-                    if(!isRepeat) {
-                        s.pool = tempPool;
-                        s.drawn = [...winners, ...s.drawn];
-                    }
-                    s.batches.push(winners);
-                    
-                    const prize = $('#inpPrize').value || 'Lucky Prize';
-                    s.history.unshift({ 
-                        t: new Date().toLocaleTimeString('zh-CN', { hour12: false }), 
-                        p: prize, 
-                        n: winners.join(', ') 
-                    });
-                    if(s.history.length > 50) s.history.pop();
-                    
-                    // 保存数据和更新UI
-                    App.data.save();
-                    App.ui.refreshInfo();
-                    $('#txtPool').value = s.pool.join('\n');
-                    
                     try {
-                        // 播放视频前确保已加载
-                        await App.video.ensureLoaded();
-                        await App.video.smartPlay(); 
-                        App.ui.showResult(winners, prize);
+                        const selection = LotteryEngine.draw(s.pool, count, allowRepeat);
+                        winners = selection.winners;
+                        const now = new Date();
+                        const batchId = createId();
+                        const batch = {
+                            id: batchId,
+                            repeat: allowRepeat,
+                            winners,
+                            removed: selection.removed,
+                            prize,
+                            createdAt: now.getTime(),
+                            undoable: true
+                        };
+                        const historyItem = {
+                            id: batchId,
+                            batchId,
+                            t: now.toLocaleString('zh-CN', { hour12: false }),
+                            p: prize,
+                            n: winners.map(person => person.name).join('、')
+                        };
+
+                        s.pool = selection.remainingPool;
+                        if (!allowRepeat) s.drawn = [...winners, ...s.drawn];
+                        s.batches = [...s.batches, batch].slice(-MAX_UNDO_BATCHES);
+                        s.history = [historyItem, ...s.history].slice(0, MAX_HISTORY_ENTRIES);
+
+                        if (!App.data.save()) {
+                            s.pool = previous.pool;
+                            s.drawn = previous.drawn;
+                            s.batches = previous.batches;
+                            s.history = previous.history;
+                            return;
+                        }
+                        committed = true;
+                        $('#txtPool').value = s.pool.map(person => person.name).join('\n');
+                        App.ui.refreshInfo();
+
+                        try {
+                            // 动画是可选项：失败、缺文件或播放超时都不能影响已保存的开奖结果。
+                            await App.video.smartPlay();
+                        } catch (mediaError) {
+                            console.warn('开奖视频播放失败，直接展示结果：', mediaError);
+                        }
+                        App.ui.showResult(winners.map(person => person.name), prize);
                     } catch (error) {
-                        console.error('Video playback error:', error);
-                        // 即使视频播放失败，也要显示结果
-                        App.ui.showResult(winners, prize);
+                        console.error('抽奖事务失败：', error);
+                        if (!committed) {
+                            s.pool = previous.pool;
+                            s.drawn = previous.drawn;
+                            s.batches = previous.batches;
+                            s.history = previous.history;
+                        } else if (winners.length) {
+                            // 结果已经持久化时，UI 异常不得回滚或丢失中奖结果。
+                            App.ui.showResult(winners.map(person => person.name), prize);
+                        }
+                        App.ui.toast(committed ? '开奖已保存，界面动画发生异常' : '抽奖未完成，名单未发生变化');
+                    } finally {
+                        s.isDrawing = false;
+                        controls.forEach(control => { control.disabled = false; });
+                        if (btn) btn.disabled = false;
+                        if (label) label.textContent = originalText;
+                        App.ui.refreshInfo();
                     }
-                    
-                    // 恢复按钮状态
-                    s.isDrawing = false;
-                    btn.disabled = false;
-                    btn.querySelector('span:last-child').textContent = originalText;
                 },
                 undo: () => {
-                    if(document.body.classList.contains('ui-stealth')) return;
+                    if (document.body.classList.contains('ui-stealth')) return;
                     const s = App.state;
-                    if(s.batches.length === 0) return App.ui.toast('没有可撤销的记录');
-                    if(s.isDrawing) {
-                        App.ui.toast('正在抽奖中，无法撤销');
-                        return;
-                    }
-                    if(!confirm('确定撤销上一轮？')) return;
-                    
-                    const lastBatch = s.batches.pop();
-                    if(lastBatch && lastBatch.length > 0) {
-                        if(!$('#checkRepeat').checked) {
-                            s.drawn = s.drawn.filter(n => !lastBatch.includes(n));
-                            s.pool = [...lastBatch, ...s.pool];
+                    if (s.isDrawing) return App.ui.toast('开奖动画结束前不能撤销');
+                    const lastBatch = s.batches[s.batches.length - 1];
+                    if (!lastBatch) return App.ui.toast('没有可撤销的记录');
+                    if (!lastBatch.undoable) return App.ui.toast('该旧版记录或已编辑名单不支持安全撤销');
+                    if (!confirm('确定撤销上一轮抽奖？')) return;
+
+                    const previous = { pool: s.pool, drawn: s.drawn, batches: s.batches, history: s.history };
+                    try {
+                        const restored = LotteryEngine.undo(s.pool, s.drawn, lastBatch);
+                        s.pool = restored.pool;
+                        s.drawn = restored.drawn;
+                        s.batches = s.batches.slice(0, -1);
+                        s.history = s.history.filter(item => item.batchId !== lastBatch.id && item.id !== lastBatch.id);
+                        if (!App.data.save()) {
+                            Object.assign(s, previous);
+                            return;
                         }
-                        s.history.shift();
-                        App.data.save();
-                        $('#txtPool').value = s.pool.join('\n');
+                        $('#txtPool').value = s.pool.map(person => person.name).join('\n');
+                        $('#stage').replaceChildren();
                         App.ui.refreshInfo();
-                        App.ui.toast('已撤销');
-                        $('#stage').innerHTML = ""; 
-                        App.ui.updatePreview();
                         App.ui.renderHistory();
+                        App.ui.updatePreview();
                         App.ui.resetStealth();
-                    } else {
-                        App.ui.toast('撤销失败：记录异常');
+                        App.ui.toast('已撤销上一轮');
+                    } catch (error) {
+                        console.error('撤销失败：', error);
+                        App.ui.toast(error.message || '撤销失败，原数据未修改');
                     }
                 },
-                clearRemain: () => { if(confirm('清空待抽池？')) { App.logic.updatePool(''); $('#txtPool').value=''; } },
-                updatePool: (txt) => {
-                     App.state.pool = txt.replace(/\r\n/g, '\n').split('\n').map(t=>t.trim()).filter(t=>t);
-                     App.data.save();
-                     App.ui.refreshInfo();
+                clearRemain: () => {
+                    if (App.state.isDrawing) return App.ui.toast('抽奖期间不能修改名单');
+                    if (confirm('确定清空所有待抽名单？')) {
+                        App.logic.updatePool('');
+                    }
+                },
+                updatePool: text => {
+                    const s = App.state;
+                    if (s.isDrawing) { App.ui.toast('抽奖期间不能修改名单'); return false; }
+                    const parsed = parsePoolText(text, MAX_POOL_ENTRIES - s.drawn.length);
+                    const previousPool = s.pool;
+                    const previousBatches = s.batches;
+                    const hadUndoableBatches = s.batches.some(batch => batch.undoable);
+                    s.pool = parsed.entries;
+                    s.batches = s.batches.map(batch => ({ ...batch, undoable: false }));
+                    if (!App.data.save()) {
+                        s.pool = previousPool;
+                        s.batches = previousBatches;
+                        return false;
+                    }
+                    $('#txtPool').value = parsed.entries.map(person => person.name).join('\n');
+                    App.ui.refreshInfo();
+                    App.ui.syncCount('bottom');
+                    if (parsed.skipped) App.ui.toast(`已跳过 ${parsed.skipped} 行无效或超限内容`);
+                    else if (hadUndoableBatches) App.ui.toast('名单已修改，旧轮次保留记录但不再支持撤销');
+                    return true;
                 },
                 resetAll: () => {
-                    if(App.state.isDrawing) {
-                        App.ui.toast('正在抽奖中，无法重置');
-                        return;
-                    }
-                    
-                    const total = App.state.pool.length + App.state.drawn.length;
-                    const drawnCount = App.state.drawn.length;
-                    
-                    if(drawnCount === 0) {
-                        App.ui.toast('没有需要重置的数据');
-                        return;
-                    }
-                    
-                    if(confirm(`确定重置所有数据？\n将把所有已中奖名单 (${drawnCount}人) 放回池子。\n重置后共 ${total} 人。`)) {
-                        App.state.pool = [...(App.state.pool || []), ...(App.state.drawn || [])];
-                        App.state.drawn = [];
-                        App.state.batches = [];
-                        App.state.history = [];
+                    const s = App.state;
+                    if (s.isDrawing) return App.ui.toast('抽奖期间不能重置名单');
+                    if (!s.drawn.length && !s.batches.length) return App.ui.toast('没有需要重置的数据');
+                    const total = s.pool.length + s.drawn.length;
+                    if (!confirm(`确定重置所有抽奖数据？\n已中奖名单 ${s.drawn.length} 人将放回待抽池。\n重置后共 ${total} 人。`)) return;
 
-                        App.data.save();
-                        $('#txtPool').value = App.state.pool.join('\n');
-                        App.ui.refreshInfo();
-                        App.ui.renderHistory();
-                        App.ui.toast('已全部重置');
-                        $('#stage').innerHTML = ""; 
-                        App.ui.updatePreview();
-                        App.ui.resetStealth();
+                    const previous = { pool: s.pool, drawn: s.drawn, batches: s.batches, history: s.history };
+                    s.pool = [...s.pool, ...s.drawn];
+                    s.drawn = [];
+                    s.batches = [];
+                    s.history = [];
+                    if (!App.data.save()) {
+                        Object.assign(s, previous);
+                        return;
                     }
+                    $('#txtPool').value = s.pool.map(person => person.name).join('\n');
+                    $('#stage').replaceChildren();
+                    App.ui.refreshInfo();
+                    App.ui.renderHistory();
+                    App.ui.updatePreview();
+                    App.ui.resetStealth();
+                    App.ui.toast('名单已重置');
                 },
-                clearHistory: () => { if(confirm('清空记录？')) { App.state.history=[]; App.data.save(); App.ui.renderHistory(); } }
+                clearHistory: () => {
+                    const s = App.state;
+                    if (s.isDrawing) return App.ui.toast('抽奖期间不能清空记录');
+                    if (confirm('确定清空历史记录？（待抽名单和撤销状态不会改变）')) {
+                        const previous = s.history;
+                        s.history = [];
+                        if (!App.data.save()) s.history = previous;
+                        App.ui.renderHistory();
+                    }
+                }
             },
-
             ui: {
                 refreshInfo: () => {
                     const s = App.state;
@@ -1086,17 +1670,21 @@
                     el.style.height = el.scrollHeight + 'px';
                 },
                 updateTitle: (val) => {
+                    val = String(val ?? '').slice(0, 120);
                     App.state.eventTitle = val;
-                    if($('#inpMainTitle')) {
-                        $('#inpMainTitle').value = val;
-                        if($('#inpMainTitle') !== document.activeElement) App.ui.autoResizeTitle($('#inpMainTitle'));
+                    const mainTitle = $('#inpMainTitle');
+                    const settingsTitle = $('#inpSetTitle');
+                    if (mainTitle && mainTitle !== document.activeElement) {
+                        mainTitle.value = val;
+                        App.ui.autoResizeTitle(mainTitle);
                     }
-                    if($('#inpSetTitle')) $('#inpSetTitle').value = val;
-                    App.data.save();
+                    if (settingsTitle && settingsTitle !== document.activeElement) settingsTitle.value = val;
+                    App.data.scheduleSave();
                 },
                 updateNextLabel: (val) => {
+                    val = String(val ?? '').slice(0, 40);
                     App.state.nextLabel = val;
-                    App.data.save();
+                    App.data.scheduleSave();
                 },
                 syncPrize: (source) => {
                     if (source === 'bottom') {
@@ -1112,63 +1700,62 @@
                 syncCount: (source) => {
                     const topInp = $('#stage-inp-count');
                     const bottomInp = $('#inpCount');
-                    if (source === 'bottom') {
-                        if(topInp && bottomInp) {
-                            let val = parseInt(bottomInp.value) || 1;
-                            if(val < 1) val = 1;
-                            // 验证数量限制
-                            const isRepeat = $('#checkRepeat').checked;
-                            if(!isRepeat && val > App.state.pool.length) {
-                                val = Math.max(1, App.state.pool.length);
-                                bottomInp.value = val;
-                                App.ui.toast(`数量已调整，池内仅 ${val} 人`);
-                            }
-                            topInp.value = val;
+                    if (source === 'bottom' && topInp && bottomInp) {
+                        let val = Number.parseInt(bottomInp.value, 10);
+                        if (!Number.isFinite(val)) val = 1;
+                        val = Math.max(1, Math.min(MAX_WINNERS_PER_DRAW, val));
+                        const isRepeat = $('#checkRepeat').checked;
+                        if (!isRepeat && App.state.pool.length > 0 && val > App.state.pool.length) {
+                            val = App.state.pool.length;
+                            App.ui.toast(`数量已调整，池内仅 ${val} 人`);
                         }
-                    } else if (source === 'top') {
-                        if(bottomInp && topInp) {
-                            let val = parseInt(topInp.value) || 1;
-                            if(val < 1) val = 1;
-                            // 验证数量限制
-                            const isRepeat = $('#checkRepeat').checked;
-                            if(!isRepeat && val > App.state.pool.length) {
-                                val = Math.max(1, App.state.pool.length);
-                                topInp.value = val;
-                                App.ui.toast(`数量已调整，池内仅 ${val} 人`);
-                            }
-                            topInp.value = val;
-                            bottomInp.value = val;
+                        bottomInp.value = val;
+                        topInp.value = val;
+                    } else if (source === 'top' && bottomInp && topInp) {
+                        let val = Number.parseInt(topInp.value, 10);
+                        if (!Number.isFinite(val)) val = 1;
+                        val = Math.max(1, Math.min(MAX_WINNERS_PER_DRAW, val));
+                        const isRepeat = $('#checkRepeat').checked;
+                        if (!isRepeat && App.state.pool.length > 0 && val > App.state.pool.length) {
+                            val = App.state.pool.length;
+                            App.ui.toast(`数量已调整，池内仅 ${val} 人`);
                         }
+                        topInp.value = val;
+                        bottomInp.value = val;
                     }
                 },
                 updatePreview: () => {
                     const stage = $('#stage');
-                    if(stage.querySelector('.result-box') || stage.querySelector('.shock-container')) return;
-                    let setupDiv = $('#stage-setup-area');
-                    if (!setupDiv) {
+                    if (stage.querySelector('.result-box') || stage.querySelector('.shock-container')) return;
+                    let setup = $('#stage-setup-area');
+                    if (!setup) {
                         stage.innerHTML = `
                             <div id="stage-setup-area" class="placeholder ready">
-                                <input type="text" id="stage-inp-label" value="${App.state.nextLabel}" spellcheck="false" oninput="App.ui.updateNextLabel(this.value)">
-                                <input type="text" id="stage-inp-prize" value="${$('#inpPrize').value}" spellcheck="false" oninput="App.ui.syncPrize('top')">
+                                <input type="text" id="stage-inp-label" maxlength="40" spellcheck="false" aria-label="抽取提示">
+                                <input type="text" id="stage-inp-prize" maxlength="120" spellcheck="false" aria-label="奖项名称">
                                 <div class="stage-count-wrapper" id="stage-count-wrapper">
                                     <span>×</span>
-                                    <input type="number" id="stage-inp-count" value="${$('#inpCount').value}" min="1" oninput="App.ui.syncCount('top')">
+                                    <input type="number" id="stage-inp-count" min="1" max="${MAX_WINNERS_PER_DRAW}" aria-label="抽取人数">
                                 </div>
                             </div>`;
-                        
                         const wrapper = $('#stage-count-wrapper');
-                        wrapper.addEventListener('wheel', (e) => {
-                            e.preventDefault();
-                            const delta = e.deltaY > 0 ? -1 : 1;
-                            App.logic.adjustCount(delta);
+                        wrapper.addEventListener('wheel', event => {
+                            event.preventDefault();
+                            App.logic.adjustCount(event.deltaY > 0 ? -1 : 1);
+                        }, { passive: false });
+                        $('#stage-inp-label').addEventListener('input', event => App.ui.updateNextLabel(event.target.value));
+                        $('#stage-inp-prize').addEventListener('input', event => App.ui.syncPrize('top'));
+                        $('#stage-inp-count').addEventListener('input', event => {
+                            $('#inpCount').value = event.target.value;
+                            App.ui.syncCount('top');
                         });
-                    } else {
-                        const topInpP = $('#stage-inp-prize');
-                        if (document.activeElement !== topInpP) topInpP.value = $('#inpPrize').value;
-                        
-                        const topInpC = $('#stage-inp-count');
-                        if (document.activeElement !== topInpC) topInpC.value = $('#inpCount').value;
                     }
+                    const topLabel = $('#stage-inp-label');
+                    const topPrize = $('#stage-inp-prize');
+                    const topCount = $('#stage-inp-count');
+                    if (topLabel && document.activeElement !== topLabel) topLabel.value = App.state.nextLabel;
+                    if (topPrize && document.activeElement !== topPrize) topPrize.value = $('#inpPrize').value;
+                    if (topCount && document.activeElement !== topCount) topCount.value = $('#inpCount').value;
                 },
                 resetStealth: () => { document.body.classList.remove('ui-stealth'); },
                 toggleFullScreen: () => {
@@ -1176,82 +1763,117 @@
                     else if (document.exitFullscreen) { document.exitFullscreen(); }
                 },
                 updateFSIcon: () => {
-                    const isFS = !!document.fullscreenElement;
-                     const icon = $('#iconFS');
-                     if(icon) icon.innerText = isFS ? 'fullscreen_exit' : 'fullscreen';
+                    const button = $('#btnFullscreen');
+                    if (button) button.title = document.fullscreenElement ? '退出全屏' : '进入全屏';
                 },
                 runShockingAnimation: () => new Promise(resolve => {
                     const st = $('#stage');
                     st.innerHTML = '<div class="shock-container"><div class="shock-scanline"></div><div id="shockText" class="shock-text">幸运</div></div>';
-                    const pool = App.state.pool.length > 0 ? App.state.pool : ['等待', '幸运', '惊喜', '好运', '中奖'];
+                    const pool = App.state.pool.length > 0 ? App.state.pool.map(person => person.name) : ['等待', '幸运', '惊喜', '好运', '中奖'];
                     const el = $('#shockText');
                     let startTime = null;
+                    let lastUpdate = 0;
                     const duration = 2200; 
                     function step(timestamp) {
                         if (!startTime) startTime = timestamp;
                         const progress = timestamp - startTime;
-                        if (progress % 3 === 0) { el.innerText = pool[Math.floor(Math.random() * pool.length)]; }
+                        if (progress - lastUpdate >= 55) {
+                            lastUpdate = progress;
+                            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+                        }
                         if (progress < duration) { requestAnimationFrame(step); } else { resolve(); }
                     }
                     requestAnimationFrame(step);
                 }),
                 showResult: (list, prize) => {
                     App.ui.resetStealth();
-                    const st = $('#stage');
-                    st.innerHTML = ''; 
+                    const stage = $('#stage');
+                    stage.replaceChildren();
+
                     let fontSize;
-                    if (list.length === 1) fontSize = 'min(20vw, 40vh)'; 
+                    if (list.length === 1) fontSize = 'min(20vw, 40vh)';
                     else if (list.length <= 4) fontSize = 'min(14vw, 25vh)';
                     else if (list.length <= 8) fontSize = 'min(10vw, 15vh)';
                     else if (list.length <= 15) fontSize = 'min(6vw, 10vh)';
                     else if (list.length <= 32) fontSize = 'min(5vw, 8vh)';
                     else fontSize = 'min(3vw, 5vh)';
-                    let html;
+
+                    const resultBox = document.createElement('div');
+                    resultBox.className = 'result-box';
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'winner-grid-wrapper';
+                    const prizeTag = document.createElement('div');
+                    prizeTag.className = 'prize-tag';
+                    prizeTag.textContent = list.length === 1 ? prize : `${prize} (共${list.length}人)`;
+                    wrapper.appendChild(prizeTag);
+
                     if (list.length === 1) {
-                         html = `
-                         <div class="result-box">
-                            <div class="winner-grid-wrapper">
-                                <div class="prize-tag">${prize}</div>
-                                <div class="winner-single" style="font-size:${fontSize}">${list[0]}</div>
-                            </div>
-                         </div>`;
+                        const winner = document.createElement('div');
+                        winner.className = 'winner-single';
+                        winner.style.fontSize = fontSize;
+                        winner.textContent = list[0];
+                        wrapper.appendChild(winner);
                     } else {
-                        html = `
-                            <div class="result-box">
-                                <div class="winner-grid-wrapper">
-                                    <div class="prize-tag">${prize} (共${list.length}人)</div>
-                                    <div class="layout-engine">
-                                        ${list.map((n,i) => `<div class="winner-item" style="font-size:${fontSize}; animation-delay:${i*0.04}s">${n}</div>`).join('')}
-                                    </div>
-                                </div>
-                            </div>`;
+                        const layout = document.createElement('div');
+                        layout.className = 'layout-engine';
+                        list.forEach((name, index) => {
+                            const item = document.createElement('div');
+                            item.className = 'winner-item';
+                            item.style.fontSize = fontSize;
+                            item.style.animationDelay = `${index * 0.04}s`;
+                            item.textContent = name;
+                            layout.appendChild(item);
+                        });
+                        wrapper.appendChild(layout);
                     }
-                    st.innerHTML = html;
+
+                    resultBox.appendChild(wrapper);
+                    stage.appendChild(resultBox);
                     App.ui.renderHistory();
                 },
                 renderHistory: () => {
-                    const h = App.state.history;
-                    const el = $('#listHistory');
-                    if(!h || h.length === 0) { el.innerHTML = '<div style="text-align:center; color:rgba(255,255,255,0.3); margin-top:30px; font-family:var(--font-main)">暂无荣誉记录</div>'; return; }
-                    el.innerHTML = h.map(i => `
-                        <div class="history-item">
-                            <div style="color:var(--accent); font-weight:800; display:flex; justify-content:space-between; margin-bottom:6px; font-family:var(--font-num)">
-                                <span>${i.p}</span> <span style="font-weight:400; opacity:0.6; font-size:0.8rem">${i.t}</span>
-                            </div>
-                            <div style="font-size:0.95rem; line-height:1.5; color:#cbd5e1; font-family:var(--font-main)">${i.n}</div>
-                        </div>`).join('');
+                    const history = App.state.history;
+                    const element = $('#listHistory');
+                    if (!element) return;
+                    element.replaceChildren();
+                    if (!history || history.length === 0) {
+                        const empty = document.createElement('div');
+                        empty.style.cssText = 'text-align:center;color:rgba(255,255,255,.3);margin-top:30px;font-family:var(--font-main)';
+                        empty.textContent = '暂无荣誉记录';
+                        element.appendChild(empty);
+                        return;
+                    }
+                    history.forEach(record => {
+                        const item = document.createElement('div');
+                        item.className = 'history-item';
+                        const heading = document.createElement('div');
+                        heading.style.cssText = 'color:var(--accent);font-weight:800;display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-family:var(--font-num)';
+                        const prize = document.createElement('span');
+                        prize.textContent = record.p;
+                        const time = document.createElement('span');
+                        time.style.cssText = 'font-weight:400;opacity:.6;font-size:.8rem;white-space:nowrap';
+                        time.textContent = record.t;
+                        heading.append(prize, time);
+                        const names = document.createElement('div');
+                        names.style.cssText = 'font-size:.95rem;line-height:1.5;color:#cbd5e1;font-family:var(--font-main);overflow-wrap:anywhere';
+                        names.textContent = record.n;
+                        item.append(heading, names);
+                        element.appendChild(item);
+                    });
                 },
-                toast: (msg) => { const t=$('#toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2000); },
-                openModal: (id) => { $(`#overlay_${id}`).classList.add('open'); if(id==='settings') App.ui.renderSettings(); },
-                openDrawer: (id) => $(`#overlay_${id}`).classList.add('open'),
+                toast: (msg) => { const t=$('#toast'); if (!t) return; t.textContent=String(msg); t.classList.add('show'); clearTimeout(App.ui.toastTimer); App.ui.toastTimer=setTimeout(()=>t.classList.remove('show'), 2600); },
+                toastTimer: null,
+                openModal: (id) => { const overlay=$(`#overlay_${id}`); if(!overlay) return; overlay.classList.add('open'); if(id==='settings') App.ui.renderSettings(); },
+                openDrawer: (id) => { const overlay=$(`#overlay_${id}`); if(overlay) overlay.classList.add('open'); },
                 closeAll: () => $$('.overlay').forEach(el => el.classList.remove('open')),
                 applyTheme: (key) => {
-                    const t = App.themes[key]; App.state.theme = key;
+                    const t = App.themes[key] || App.themes.blue; key = App.themes[key] ? key : 'blue'; App.state.theme = key;
                     const r = document.documentElement.style;
                     r.setProperty('--accent', t.c); r.setProperty('--accent-glow', `0 0 35px ${t.c}cc`);
                     r.setProperty('--grad-txt', `linear-gradient(135deg, white 0%, ${t.g2} 60%, ${t.c} 100%)`);
                     $('#bgCanvas').style.background = `radial-gradient(circle at center, ${t.bg} 0%, #000000 120%)`;
-                    App.data.save(); if($('#gridThemes').innerHTML) App.ui.renderSettings();
+                    App.canvas.fadeFill = hexToRgba(t.bg, 0.4);
+                    App.data.save(); if($('#gridThemes') && $('#gridThemes').childElementCount) App.ui.renderSettings();
                 },
                 showLoading: (show) => {
                     const el = $('#loadingIndicator');
@@ -1267,262 +1889,347 @@
                     }
                 },
                 renderSettings: async () => {
-                    if($('#inpSetTitle')) $('#inpSetTitle').value = App.state.eventTitle;
+                    if ($('#inpSetTitle')) $('#inpSetTitle').value = App.state.eventTitle;
+                    const themeGrid = $('#gridThemes');
+                    const videoGrid = $('#gridVideos');
+                    const musicGrid = $('#gridMusic');
+                    if (!themeGrid || !videoGrid || !musicGrid) return;
 
-                    $('#gridThemes').innerHTML = Object.entries(App.themes).map(([k,v]) => `<div class="opt-card ${App.state.theme===k?'active':''}" onclick="App.ui.applyTheme('${k}')"><div class="theme-ball" style="background:${v.c};color:${v.c}"></div><div style="font-family:var(--font-main)">${v.name}</div></div>`).join('');
-                    
-                    const dbVids = App.video.userVids || [];
-                    const allVids = [{id:'default',name:'默认视频',src:'load.mp4'}, {id:'v2',name:'备用视频',src:'load2.mp4'}, ...dbVids];
-                    
-                    $('#gridVideos').innerHTML = allVids.map(v => {
-                        const src = v.blob ? URL.createObjectURL(v.blob) : v.src;
-                        return `<div class="opt-card ${App.state.vidId===v.id?'active':''}" onclick="App.video.select('${v.id}')"><div class="vid-thumb"><video src="${src}" muted loop disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video></div><div style="font-size:0.9rem; font-family:var(--font-main)">${v.name}</div>${v.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.video.del('${v.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileVid').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="icon" style="font-size:2rem"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span><div style="font-family:var(--font-main)">上传MP4</div></div>`;
-                    $$('.opt-card video').forEach(v => { v.parentElement.parentElement.onmouseenter = () => v.play(); v.parentElement.parentElement.onmouseleave = () => v.pause(); });
-                    
-                    const dbAuds = await DB.getAll('audios');
-                    const allAuds = [{id:'bgm1',name:'BGM 1',src:'bgm1.mp3'}, {id:'bgm2',name:'BGM 2',src:'bgm2.mp3'}, {id:'bgm3',name:'BGM 3',src:'bgm3.mp3'}, ...dbAuds];
-                    $('#gridMusic').innerHTML = allAuds.map(a => {
-                        return `<div class="opt-card ${App.state.bgmId===a.id?'active':''}" onclick="App.audio.select('${a.id}')"><div class="music-disc"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span></div><div style="font-size:0.9rem; font-family:var(--font-main)">${a.name}</div>${a.blob?`<div style="color:#f87171;font-size:0.8rem; font-family:var(--font-main)" onclick="event.stopPropagation();App.audio.del('${a.id}')">删除</div>`:''}</div>`
-                    }).join('') + `<div class="opt-card" onclick="$('#fileAud').click()" style="justify-content:center;border-style:dashed; opacity:0.6"><span class="icon" style="font-size:2rem"><svg viewBox="0 0 24 24"><path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/></svg></span><div style="font-family:var(--font-main)">上传MP3</div></div>`;
+                    themeGrid.replaceChildren();
+                    Object.entries(App.themes).forEach(([key, theme]) => {
+                        const card = document.createElement('div');
+                        card.className = `opt-card ${App.state.theme === key ? 'active' : ''}`;
+                        card.tabIndex = 0;
+                        card.setAttribute('role', 'button');
+                        const ball = document.createElement('div');
+                        ball.className = 'theme-ball';
+                        ball.style.background = theme.c;
+                        ball.style.color = theme.c;
+                        const label = document.createElement('div');
+                        label.style.fontFamily = 'var(--font-main)';
+                        label.textContent = theme.name;
+                        card.append(ball, label);
+                        card.addEventListener('click', () => App.ui.applyTheme(key));
+                        themeGrid.appendChild(card);
+                    });
+
+                    const makeUploadCard = (text, onClick) => {
+                        const card = document.createElement('div');
+                        card.className = 'opt-card';
+                        card.style.cssText = 'justify-content:center;border:1px dashed rgba(255,255,255,.24);opacity:.8';
+                        const label = document.createElement('div');
+                        label.textContent = text;
+                        card.appendChild(label);
+                        card.addEventListener('click', onClick);
+                        return card;
+                    };
+
+                    videoGrid.replaceChildren();
+                    const videoItems = [
+                        ...Object.entries(RESOURCE_MANIFEST.video).map(([id, item]) => ({ id, name: item.name, src: assetURL(item.path) })),
+                        ...(App.video.userVids || [])
+                    ];
+                    videoItems.forEach(videoItem => {
+                        const card = document.createElement('div');
+                        card.className = `opt-card ${App.state.vidId === videoItem.id ? 'active' : ''}`;
+                        card.tabIndex = 0;
+                        card.setAttribute('role', 'button');
+                        const thumb = document.createElement('div');
+                        thumb.className = 'vid-thumb';
+                        const preview = document.createElement('video');
+                        preview.muted = true;
+                        preview.loop = true;
+                        preview.playsInline = true;
+                        preview.src = videoItem.blob ? App.video.getBlobURL(videoItem.id, videoItem.blob) : videoItem.src;
+                        preview.preload = 'metadata';
+                        thumb.appendChild(preview);
+                        const name = document.createElement('div');
+                        name.style.cssText = 'font-size:.9rem;font-family:var(--font-main);overflow-wrap:anywhere';
+                        name.textContent = videoItem.name;
+                        card.append(thumb, name);
+                        card.addEventListener('click', () => App.video.select(videoItem.id));
+                        card.addEventListener('mouseenter', () => preview.play().catch(() => {}));
+                        card.addEventListener('mouseleave', () => preview.pause());
+                        if (videoItem.blob) {
+                            const remove = document.createElement('button');
+                            remove.type = 'button';
+                            remove.className = 'nav-btn';
+                            remove.style.cssText = 'justify-content:center;padding:5px 10px;color:#f87171;font-size:.8rem';
+                            remove.textContent = '删除视频';
+                            remove.addEventListener('click', event => { event.stopPropagation(); App.video.del(videoItem.id); });
+                            card.appendChild(remove);
+                        }
+                        videoGrid.appendChild(card);
+                    });
+                    videoGrid.appendChild(makeUploadCard('＋ 上传 MP4', () => $('#fileVid').click()));
+
+                    musicGrid.replaceChildren();
+                    let uploadedAudios = [];
+                    try { uploadedAudios = await DB.getAll('audios'); }
+                    catch (error) { console.warn('读取上传音乐列表失败：', error); }
+                    const audioItems = [
+                        ...Object.entries(RESOURCE_MANIFEST.audio).map(([id, item]) => ({ id, name: item.name, src: assetURL(item.path) })),
+                        ...uploadedAudios
+                    ];
+                    audioItems.forEach(audioItem => {
+                        const card = document.createElement('div');
+                        card.className = `opt-card ${App.state.bgmId === audioItem.id ? 'active' : ''}`;
+                        card.tabIndex = 0;
+                        card.setAttribute('role', 'button');
+                        const disc = document.createElement('div');
+                        disc.className = 'music-disc';
+                        const icon = document.createElement('span');
+                        icon.className = 'icon';
+                        icon.textContent = '♫';
+                        disc.appendChild(icon);
+                        const name = document.createElement('div');
+                        name.style.cssText = 'font-size:.9rem;font-family:var(--font-main);overflow-wrap:anywhere';
+                        name.textContent = audioItem.name;
+                        card.append(disc, name);
+                        card.addEventListener('click', () => App.audio.select(audioItem.id));
+                        if (audioItem.blob) {
+                            const remove = document.createElement('button');
+                            remove.type = 'button';
+                            remove.className = 'nav-btn';
+                            remove.style.cssText = 'justify-content:center;padding:5px 10px;color:#f87171;font-size:.8rem';
+                            remove.textContent = '删除音乐';
+                            remove.addEventListener('click', event => { event.stopPropagation(); App.audio.del(audioItem.id); });
+                            card.appendChild(remove);
+                        }
+                        musicGrid.appendChild(card);
+                    });
+                    musicGrid.appendChild(makeUploadCard('＋ 上传音频', () => $('#fileAud').click()));
+                    App.resources.checkAll();
                 }
             },
             audio: {
                 userAuds: [],
                 hasInteraction: false,
+                blobUrls: new Map(),
+                getBlobURL: (id, blob) => {
+                    if (!blob || typeof blob !== 'object') return '';
+                    let url = App.audio.blobUrls.get(id);
+                    if (!url) { url = URL.createObjectURL(blob); App.audio.blobUrls.set(id, url); }
+                    return url;
+                },
+                revokeBlobURL: id => {
+                    const url = App.audio.blobUrls.get(id);
+                    if (url) URL.revokeObjectURL(url);
+                    App.audio.blobUrls.delete(id);
+                },
                 init: async () => {
-                    App.audio.userAuds = await DB.getAll('audios');
+                    try { App.audio.userAuds = await DB.getAll('audios'); }
+                    catch (error) { App.audio.userAuds = []; console.warn('读取音乐库失败：', error); }
+                    if (App.state.bgmId === 'bgm1' || (!isBuiltinAudio(App.state.bgmId) && !App.audio.userAuds.some(item => item.id === App.state.bgmId))) { App.state.bgmId = 'bgm2'; App.data.save(); }
                     App.audio.updateIcon();
                     App.audio.loadCurrent();
                 },
                 tryAutoPlay: () => {
-                    if (App.audio.hasInteraction) return; 
+                    if (App.audio.hasInteraction) return;
                     App.audio.hasInteraction = true;
-                    if (!App.state.isMuted) {
-                        $('#bgAudio').play().catch(e => console.log('Autoplay deferred waiting for deeper interaction'));
-                    }
+                    if (!App.state.isMuted) $('#bgAudio').play().catch(() => {});
                 },
                 toggle: () => {
                     const audio = $('#bgAudio');
                     App.state.isMuted = !App.state.isMuted;
                     App.data.save();
                     if (App.state.isMuted) audio.pause();
-                    else audio.play().catch(e => App.ui.toast("请点击页面任意位置以启用音频"));
+                    else audio.play().catch(() => App.ui.toast('浏览器阻止了自动播放，请再次点击音乐按钮'));
                     App.audio.updateIcon();
                 },
                 updateIcon: () => {
-                   const btn = $('#btnMusic');
-                   const icon = btn.querySelector('.icon');
-                   if(App.state.isMuted) {
-                       // 显示静音图标
-                       icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
-                       btn.classList.add('music-muted');
-                   } else {
-                       // 显示音乐图标
-                       icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
-                       btn.classList.remove('music-muted');
-                   }
+                    const button = $('#btnMusic');
+                    const icon = button?.querySelector('.icon');
+                    if (!button || !icon) return;
+                    icon.textContent = App.state.isMuted ? '♪̸' : '♫';
+                    button.classList.toggle('music-muted', App.state.isMuted);
+                    button.title = App.state.isMuted ? '开启背景音乐' : '关闭背景音乐';
                 },
                 loadCurrent: () => {
                     const id = App.state.bgmId;
                     const audio = $('#bgAudio');
-                    let src = '';
-                    const dbItem = App.audio.userAuds.find(i => i.id === id);
-                    if(dbItem) src = URL.createObjectURL(dbItem.blob);
-                    else src = id + '.mp3';
-                    
-                    audio.src = src;
+                    const dbItem = App.audio.userAuds.find(item => item.id === id);
+                    const builtin = RESOURCE_MANIFEST.audio[id];
+                    audio.pause();
+                    audio.onerror = () => {
+                        console.warn('背景音乐资源加载失败：', builtin?.path || dbItem?.name || id);
+                        if (App.audio.hasInteraction && !App.state.isMuted) App.ui.toast(`背景音乐加载失败，请检查：${builtin?.path || dbItem?.name || id}`);
+                    };
+                    audio.src = dbItem?.blob ? App.audio.getBlobURL(dbItem.id, dbItem.blob) : (builtin ? assetURL(builtin.path) : '');
                     audio.volume = 0.5;
-                    if (!App.state.isMuted && App.audio.hasInteraction) audio.play().catch(e=>{});
+                    if (!App.state.isMuted && App.audio.hasInteraction && audio.src) audio.play().catch(() => {});
                 },
-                select: (id) => {
+                select: id => {
+                    const exists = isBuiltinAudio(id) || App.audio.userAuds.some(item => item.id === id);
+                    if (!exists) return App.ui.toast('找不到该音乐资源');
                     App.state.bgmId = id;
                     App.data.save();
                     App.audio.loadCurrent();
                     App.ui.renderSettings();
                 },
-                upload: async (input) => {
-                    if(input.files[0]) {
-                        const file = input.files[0];
-                        input.value = '';
-                        await DB.put('audios', { id: 'aud_'+Date.now(), name: file.name.replace('.mp3',''), blob: file });
+                upload: async input => {
+                    const file = input.files?.[0];
+                    input.value = '';
+                    if (!file) return;
+                    const supported = /\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name);
+                    if (!supported || (file.type && !file.type.startsWith('audio/'))) return App.ui.toast('请选择 MP3、WAV、OGG、M4A 或 AAC 音频');
+                    if (file.size > 50 * 1024 * 1024) return App.ui.toast('音频文件不能超过 50 MB');
+                    try {
+                        await DB.put('audios', { id: `aud-${createId()}`, name: file.name.replace(/\.[^.]+$/, ''), blob: file });
                         App.audio.userAuds = await DB.getAll('audios');
-                        App.ui.renderSettings();
+                        await App.ui.renderSettings();
                         App.ui.toast('音乐上传成功');
+                    } catch (error) {
+                        console.error('音乐上传失败：', error);
+                        App.ui.toast('上传失败：媒体数据库不可用或存储空间不足');
                     }
                 },
-                del: async (id) => {
-                    await DB.del('audios', id);
-                    App.audio.userAuds = await DB.getAll('audios');
-                    if(App.state.bgmId === id) { App.state.bgmId = 'bgm1'; App.audio.loadCurrent(); }
-                    App.ui.renderSettings();
+                del: async id => {
+                    try {
+                        await DB.del('audios', id);
+                        App.audio.revokeBlobURL(id);
+                        App.audio.userAuds = await DB.getAll('audios');
+                        if (App.state.bgmId === id) { App.state.bgmId = 'bgm2'; App.audio.loadCurrent(); }
+                        App.data.save();
+                        await App.ui.renderSettings();
+                    } catch (error) { console.error(error); App.ui.toast('删除音乐失败'); }
                 }
             },
             video: {
                 videoCache: {},
                 userVids: [],
+                blobUrls: new Map(),
+                finishCurrent: null,
+                getBlobURL: (id, blob) => {
+                    if (!blob || typeof blob !== 'object') return '';
+                    let url = App.video.blobUrls.get(id);
+                    if (!url) { url = URL.createObjectURL(blob); App.video.blobUrls.set(id, url); }
+                    return url;
+                },
+                revokeBlobURL: id => {
+                    const url = App.video.blobUrls.get(id);
+                    if (url) URL.revokeObjectURL(url);
+                    App.video.blobUrls.delete(id);
+                },
                 preload: async () => {
-                    // 1. 加载用户上传的视频列表
-                    try {
-                        App.video.userVids = await DB.getAll('videos');
-                    } catch(e) { console.error('Load user vids failed', e); }
-
-                    const videoIds = ['default', 'v2'];
-                    
-                    // 2. 优先从资源缓存恢复默认视频
-                    for (const id of videoIds) {
-                        try {
-                            const cached = await DB.get('resourceCache', 'video_' + id);
-                            if (cached && cached.blob) {
-                                App.video.videoCache[id] = URL.createObjectURL(cached.blob);
-                            }
-                        } catch(e) {}
-                    }
-                    
-                    // 3. 并行预加载视频资源 - 修复了原先争用 DOM 元素的 bug
-                    // 直接使用 fetch 获取 Blob，避免多线程操作同一个 video 标签导致中断
-                    const videoPromises = videoIds.map(async (id) => {
-                        if (App.video.videoCache[id]) return;
-
-                        const src = id === 'default' ? 'load.mp4' : 'load2.mp4';
-                        try {
-                            const response = await fetch(src);
-                            if (response.ok) {
-                                const blob = await response.blob();
-                                App.video.videoCache[id] = URL.createObjectURL(blob);
-                                await DB.put('resourceCache', { id: 'video_' + id, blob: blob });
-                            }
-                        } catch (e) {
-                            console.debug('Video preload skipped:', src);
-                        }
-                    });
-                    
-                    await Promise.all(videoPromises);
+                    try { App.video.userVids = await DB.getAll('videos'); }
+                    catch (error) { App.video.userVids = []; console.warn('读取上传视频列表失败：', error); }
+                    if (!isBuiltinVideo(App.state.vidId) && !App.video.userVids.some(item => item.id === App.state.vidId)) { App.state.vidId = 'default'; App.data.save(); }
+                    // Static video files are played from their sibling paths directly.
+                    // Avoid fetch()/Blob caching: fetch on file:// pages is blocked by browser security rules.
                     App.state.resourcesLoaded.video = true;
                 },
                 ensureLoaded: async () => {
-                    const currentId = App.state.vidId;
-                    // 非默认/备用视频（即上传的视频）无需在此处理，smartPlay 会处理
-                    if (currentId !== 'default' && currentId !== 'v2') return;
-
-                    if (!App.video.videoCache[currentId]) {
-                        App.ui.showLoading(true);
-                        try {
-                            const src = currentId === 'default' ? 'load.mp4' : 'load2.mp4';
-                            const response = await fetch(src);
-                            if (response.ok) {
-                                const blob = await response.blob();
-                                App.video.videoCache[currentId] = URL.createObjectURL(blob);
-                                await DB.put('resourceCache', { id: 'video_' + currentId, blob: blob });
-                            }
-                        } catch (e) {
-                            console.debug('Video ensure load failed:', e);
-                        } finally {
-                            App.ui.showLoading(false);
-                        }
+                    // Built-in MP4 files are assigned directly during playback; uploaded videos use Blob URLs.
+                    if (isBuiltinVideo(App.state.vidId)) return;
+                    const userVideo = App.video.userVids.find(item => item.id === App.state.vidId);
+                    if (!userVideo?.blob) {
+                        App.state.vidId = 'default';
+                        App.data.save();
                     }
                 },
                 smartPlay: () => new Promise(resolve => {
-                    if (!$('#checkVideo').checked) return resolve();
-                    
-                    const bgAudio = $('#bgAudio');
-                    const originalVol = bgAudio.volume;
-                    if (!bgAudio.paused) { bgAudio.volume = originalVol * 0.3; }
-
+                    if (!$('#checkVideo')?.checked) return resolve();
+                    const video = $('#mainVideo');
+                    const layer = $('#videoLayer');
+                    const backgroundAudio = $('#bgAudio');
+                    const originalVolume = backgroundAudio.volume;
                     const currentId = App.state.vidId;
-                    let src = null;
-                    const userVid = App.video.userVids.find(x => x.id === currentId);
-                    
-                    // 优先级: 数据库上传 > 内存缓存 > 默认文件路径
-                    if (userVid && userVid.blob) { src = URL.createObjectURL(userVid.blob); } 
-                    else if (App.video.videoCache[currentId]) { src = App.video.videoCache[currentId]; }
-                    else if (currentId === 'default') { src = 'load.mp4'; } 
-                    else if (currentId === 'v2') { src = 'load2.mp4'; }
+                    const userVideo = App.video.userVids.find(item => item.id === currentId);
+                    let source = null;
+                    if (userVideo?.blob) source = App.video.getBlobURL(userVideo.id, userVideo.blob);
+                    else if (RESOURCE_MANIFEST.video[currentId]) source = assetURL(RESOURCE_MANIFEST.video[currentId].path);
+                    if (!source) return resolve();
 
-                    if (!src) {
-                        if (!bgAudio.paused) bgAudio.volume = originalVol;
-                        return resolve();
-                    }
-                    
-                    const v = $('#mainVideo'); 
-                    const vl = $('#videoLayer');
-                    v.src = src; 
-                    v.muted = false; 
-                    v.currentTime = 0;
-                    
-                    const cleanup = () => {
-                        v.oncanplay = null; v.onplaying = null; v.onended = null; v.onerror = null;
-                        clearTimeout(timeoutFallback);
-                        vl.classList.remove('active');
-                        if (!bgAudio.paused) bgAudio.volume = originalVol;
+                    let finished = false;
+                    let startTimer = null;
+                    let hardTimer = null;
+                    const finish = () => {
+                        if (finished) return;
+                        finished = true;
+                        clearTimeout(startTimer);
+                        clearTimeout(hardTimer);
+                        video.oncanplay = null;
+                        video.onplaying = null;
+                        video.onended = null;
+                        video.onerror = null;
+                        video.pause();
+                        layer.classList.remove('active');
+                        backgroundAudio.volume = originalVolume;
+                        if (App.video.finishCurrent === finish) App.video.finishCurrent = null;
+                        resolve();
                     };
-
-                    let hasStarted = false;
-                    const timeoutFallback = setTimeout(() => {
-                        if (!hasStarted) {
-                            cleanup();
-                            v.pause();
-                            console.debug('Video load timeout, showing result directly'); 
-                            resolve(); 
-                        }
-                    }, 8000); 
-
-                    const onPlayStart = () => {
-                        if (hasStarted) return;
-                        hasStarted = true;
-                        clearTimeout(timeoutFallback);
-                        vl.classList.add('active');
-                    };
-                    
-                    v.oncanplay = onPlayStart;
-                    v.onplaying = onPlayStart;
-                    v.onended = () => { cleanup(); v.pause(); resolve(); };
-                    v.onerror = () => { cleanup(); resolve(); };
-                    v.play().catch(() => { cleanup(); resolve(); });
-                }),
-                skip: () => $('#mainVideo').dispatchEvent(new Event('ended')),
-                upload: async (input) => { 
-                    if (!input.files[0]) return;
-                    const file = input.files[0];
-                    input.value = ''; 
-                    App.ui.toast("处理视频中...");
+                    App.video.finishCurrent = finish;
+                    if (!backgroundAudio.paused) backgroundAudio.volume = originalVolume * 0.3;
+                    video.muted = false;
+                    video.src = source;
+                    try { video.currentTime = 0; } catch (_) {}
+                    const onPlaybackStart = () => { clearTimeout(startTimer); layer.classList.add('active'); };
+                    video.oncanplay = onPlaybackStart;
+                    video.onplaying = onPlaybackStart;
+                    video.onended = finish;
+                    video.onerror = finish;
+                    startTimer = setTimeout(finish, 8000);
+                    hardTimer = setTimeout(finish, 120000);
                     try {
-                        await DB.put('videos', { id: 'u_'+Date.now(), name: file.name, blob: file });
-                        await App.video.preload(); 
-                        App.ui.renderSettings(); 
-                        App.ui.toast('视频上传成功'); 
-                    } catch(e) {
-                         App.ui.toast('上传失败，请重试');
-                         console.error(e);
+                        const playResult = video.play();
+                        if (playResult && typeof playResult.catch === 'function') playResult.catch(finish);
+                    } catch (error) { finish(); }
+                }),
+                skip: () => {
+                    if (App.video.finishCurrent) App.video.finishCurrent();
+                    else {
+                        $('#mainVideo').pause();
+                        $('#videoLayer').classList.remove('active');
                     }
                 },
-                select: (id) => { 
-                    App.state.vidId = id; 
-                    App.data.save(); 
-                    App.ui.renderSettings(); 
-                    App.ui.toast('已切换视频'); 
+                upload: async input => {
+                    const file = input.files?.[0];
+                    input.value = '';
+                    if (!file) return;
+                    if (!/\.mp4$/i.test(file.name) || (file.type && file.type !== 'video/mp4')) return App.ui.toast('目前仅支持 MP4 视频');
+                    if (file.size > 250 * 1024 * 1024) return App.ui.toast('视频文件不能超过 250 MB');
+                    try {
+                        await DB.put('videos', { id: `vid-${createId()}`, name: file.name, blob: file });
+                        await App.video.preload();
+                        await App.ui.renderSettings();
+                        App.ui.toast('视频上传成功');
+                    } catch (error) {
+                        console.error('视频上传失败：', error);
+                        App.ui.toast('上传失败：媒体数据库不可用或存储空间不足');
+                    }
                 },
-                del: async (id) => { 
-                    await DB.del('videos', id); 
-                    await App.video.preload(); 
-                    if (App.state.vidId === id) { App.state.vidId = 'default'; }
-                    App.ui.renderSettings(); 
+                select: id => {
+                    const exists = isBuiltinVideo(id) || App.video.userVids.some(item => item.id === id);
+                    if (!exists) return App.ui.toast('找不到该视频资源');
+                    App.state.vidId = id;
+                    App.data.save();
+                    App.ui.renderSettings();
+                    App.ui.toast('已切换视频');
+                },
+                del: async id => {
+                    try {
+                        await DB.del('videos', id);
+                        App.video.revokeBlobURL(id);
+                        App.video.userVids = await DB.getAll('videos');
+                        if (App.state.vidId === id) App.state.vidId = 'default';
+                        App.data.save();
+                        await App.ui.renderSettings();
+                    } catch (error) { console.error(error); App.ui.toast('删除视频失败'); }
                 }
             }
         };
         
         // 启动应用
-        window.onload = async () => { 
+        window.addEventListener('load', async () => {
             try {
-                await App.init(); 
-                xfix(); 
-            } catch (e) {
-                console.error('App init error:', e);
+                await App.init();
+            } catch (error) {
+                console.error('App 初始化失败：', error);
+                const toast = $('#toast');
+                if (toast) { toast.textContent = '应用初始化失败，请刷新页面并检查浏览器存储权限'; toast.classList.add('show'); }
             }
-        };
-        
-        // 触摸修复
-        function xfix() { document.addEventListener('touchstart', function(){}, {passive: false}); }
+        }, { once: true });
     </script>
 </body>
 </html>
